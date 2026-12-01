@@ -1,0 +1,22 @@
+.account-avatar { display: inline-grid; place-items: center; width: 39px; height: 39px; flex-shrink: 0; overflow: hidden; border-radius: 50%; background: var(--theme-subtle, #eaf3fd); color: var(--theme-accent, #1976d2); font-size: 12px; font-weight: 700; vertical-align: middle; }
+.account-avatar img { display: block; width: 100%; height: 100%; object-fit: cover; }
+.account-avatar.account-avatar-large { width: 80px; height: 80px; font-size: 25px; }
+.profile-photo-input { margin: 24px 0 18px; }
+.profile-photo-input h3 { margin: 0 0 16px; font-size: 16px; color: var(--theme-text, #23435f); }
+.profile-photo-preview { display: flex; align-items: center; gap: 18px; margin-bottom: 16px; }
+.profile-photo-preview p, .profile-photo-input .profile-photo-hint { color: var(--theme-text, #365873); font-size: 12px; line-height: 1.7; margin: 8px 0; }
+.profile-photo-input > label { display: block; font-size: 12px; font-weight: 600; margin: 16px 0 8px; }
+.profile-photo-input > input[type="file"] { box-sizing: border-box; max-width: 100%; width: 100%; padding: 10px; background: var(--theme-page, #f9fcff); color: var(--theme-text, #365873); border: 1px solid var(--theme-border, #cfdfed); border-radius: 6px; font: inherit; font-size: 12px; }
+.profile-photo-input > input::file-selector-button { border: 1px solid var(--theme-border, #cfdfed); background: var(--theme-surface, white); color: var(--theme-text, #365873); padding: 7px 10px; margin-right: 10px; border-radius: 4px; cursor: pointer; }
+.profile-photo-input .profile-photo-remove { display: flex; align-items: center; gap: 9px; margin: 14px 0; font-size: 12px; font-weight: 500; }
+.profile-photo-input .profile-photo-remove input { width: 16px; height: 16px; padding: 0; margin: 0; accent-color: var(--theme-accent, #1976d2); }
+.profile-photo-editor { padding-bottom: 24px; margin-bottom: 24px; border-bottom: 1px solid var(--theme-border, #cfdfed); }
+.profile-photo-input :is(input, button):focus-visible, .profile-photo-editor > button:focus-visible { outline: 2px solid var(--theme-accent, #1976d2); outline-offset: 3px; }
+.profile-photo-input input:disabled, .profile-photo-editor button:disabled { opacity: .6; cursor: not-allowed; }
+.profile-photo-error, .dash-dialog .profile-photo-error { color: var(--theme-danger, #a52b32); font-size: 12px; line-height: 1.7; }
+.profile-photo-success { color: var(--theme-success, #166534); font-size: 12px; line-height: 1.7; }
+.cooperative-account-photo { display: flex; align-items: center; flex-wrap: wrap; gap: 16px; margin-top: 18px; }
+@media (max-width: 420px) {
+  .profile-photo-preview { align-items: flex-start; gap: 12px; }
+  .profile-photo-input > input[type="file"] { font-size: 11px; }
+}

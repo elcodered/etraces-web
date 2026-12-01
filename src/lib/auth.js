@@ -28,6 +28,11 @@ export async function api(path, options = {}) {
   } catch {
     throw new Error('Cannot connect to Laravel. Make sure the backend is running.')
   }
+  if (response.status >= 500) {
+    const error = new Error('The server could not save or load your request. Please try again. If the problem continues, contact CTTMD.')
+    error.status = response.status
+    throw error
+  }
   let result
   try { result = await response.json() } catch { throw new Error('The server did not return a valid response. Check that Laravel is running.') }
   if (!response.ok) {

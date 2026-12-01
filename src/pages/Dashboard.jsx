@@ -1,3 +1,4 @@
+import AccountAvatar from '../components/AccountAvatar.jsx'
 import CooperativeAccountProfile from '../components/CooperativeAccountProfile.jsx'
 import { useEffect, useRef, useState } from 'react'
 import seal from '../assets/images/Butuan_logo.png'
@@ -25,7 +26,6 @@ const services = [
 
 export default function Dashboard({ children, title = 'Client Dashboard', activePage }) {
   const user = useAuth()
-  const initials = user.name.split(' ').map((part) => part[0]).slice(0, 2).join('').toUpperCase()
   const [logoutError, setLogoutError] = useState('')
   const [panel, setPanel] = useState(null)
   const [franchiseType, setFranchiseType] = useState('')
@@ -97,7 +97,7 @@ export default function Dashboard({ children, title = 'Client Dashboard', active
             <a className={activePage === 'trp' ? 'dash-nav-active' : undefined} href="/dashboard/trp" aria-current={activePage === 'trp' ? 'page' : undefined}>TRP route finder</a>
           </nav>
           <details className="dash-account" ref={dropdown}>
-            <summary><span className="dash-avatar">{initials}</span><span className="dash-account-copy"><small>Logged in as</small><strong>{user.name}</strong></span><Icon name="chevron" /></summary>
+            <summary><AccountAvatar user={user} className="dash-avatar" /><span className="dash-account-copy"><small>Logged in as</small><strong>{user.name}</strong></span><Icon name="chevron" /></summary>
             <div className="dash-account-menu">
               <div className="dash-menu-identity"><strong>{user.name}</strong><span>{user.cooperative_name}</span><span className="dash-approved"><Icon name="check" /> Approved account</span></div>
               <button type="button" onClick={() => openPanel('profile')}><Icon name="user" /> My account</button>
