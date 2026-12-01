@@ -1,0 +1,37 @@
+.cooperative-account-profile .dash-profile dt { color: var(--theme-text, #355570); }
+.account-change-summary, .account-change-form, .account-change-review { margin-top: 24px; }
+.account-change-summary { padding-top: 20px; border-top: 1px solid var(--theme-border, #cdddeb); }
+.account-change-summary h3, .account-change-form h3 { margin: 0 0 10px; font-size: 18px; }
+.account-change-summary h4, .account-change-form h4 { margin: 22px 0 8px; font-size: 14px; }
+.account-change-summary p, .account-change-review p, .account-change-form p { color: var(--theme-text, #355570); font-size: 13px; line-height: 1.7; overflow-wrap: anywhere; }
+.account-change-controls { border: 0; padding: 0; margin: 18px 0 0; min-width: 0; }
+.account-change-controls legend { font-weight: 600; font-size: 14px; }
+.account-change-controls label { display: grid; gap: 8px; margin: 18px 0; font-size: 13px; font-weight: 600; }
+.account-change-controls :is(input, select, textarea) { width: 100%; box-sizing: border-box; border: 1px solid var(--theme-border, #cdddeb); border-radius: 6px; padding: 12px; background: var(--theme-page, #f9fcff); color: var(--theme-text, #355570); font: inherit; font-weight: 400; }
+.account-change-controls textarea { min-height: 100px; resize: vertical; }
+.account-change-controls :is(input, select, textarea, button):focus-visible, .account-change-documents button:focus-visible { outline: 2px solid var(--theme-accent, #1976d2); outline-offset: 3px; }
+.account-change-controls :disabled { opacity: .65; cursor: not-allowed; }
+.account-change-table-scroll { overflow-x: auto; margin-top: 16px; }
+.account-change-table { width: 100%; min-width: 480px; border-collapse: collapse; font-size: 12px; text-align: left; }
+.account-change-table caption { text-align: left; font-weight: 600; margin-bottom: 8px; }
+.account-change-table :is(th, td) { padding: 12px 10px; border-bottom: 1px solid var(--theme-border, #cdddeb); vertical-align: top; overflow-wrap: anywhere; min-width: 100px; }
+.account-change-table thead { background: var(--theme-subtle, #f2f7fc); }
+.account-change-documents { list-style: none; margin: 0; padding: 0; }
+.account-change-documents li { display: flex; align-items: center; justify-content: space-between; gap: 16px; padding: 14px 0; border-bottom: 1px solid var(--theme-border, #cdddeb); }
+.account-change-documents li > span { min-width: 0; }
+.account-change-documents strong, .account-change-documents small { display: block; overflow-wrap: anywhere; font-size: 12px; }
+.account-change-documents small { margin-top: 5px; }
+.account-change-actions { display: flex; gap: 12px; justify-content: flex-end; flex-wrap: wrap; margin-top: 22px; }
+.cooperative-account-profile .account-change-error, .account-change-review .account-change-error { color: var(--theme-danger, #a52b32); padding: 12px; background: var(--theme-danger-bg, #fff0f0); border-radius: 6px; }
+.cooperative-account-profile .account-change-success { color: var(--theme-success, #166534); }
+.account-change-info { padding: 12px; background: var(--theme-subtle, #f2f7fc); border-radius: 6px; }
+.account-change-summary .admin-sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+.account-change-audit-details { margin: 10px 0; font-size: 12px; }
+.account-change-audit-details div { margin: 8px 0; }
+.account-change-audit-details dt { font-weight: 600; }
+.account-change-audit-details dd { margin: 3px 0 0; overflow-wrap: anywhere; }
+@media (max-width: 480px) {
+  .account-change-actions { flex-direction: column; }
+  .account-change-actions button { width: 100%; }
+  .account-change-documents li { align-items: flex-start; flex-direction: column; gap: 10px; }
+}

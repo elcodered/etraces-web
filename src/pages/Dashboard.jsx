@@ -1,4 +1,4 @@
-import AccountAuditTrail from '../components/AccountAuditTrail.jsx'
+import CooperativeAccountProfile from '../components/CooperativeAccountProfile.jsx'
 import { useEffect, useRef, useState } from 'react'
 import seal from '../assets/images/Butuan_logo.png'
 import Icon from '../components/PortalIcon.jsx'
@@ -25,7 +25,6 @@ const services = [
 
 export default function Dashboard({ children, title = 'Client Dashboard', activePage }) {
   const user = useAuth()
-  const account = { name: user.name, cooperative: user.cooperative_name, email: user.email }
   const initials = user.name.split(' ').map((part) => part[0]).slice(0, 2).join('').toUpperCase()
   const [logoutError, setLogoutError] = useState('')
   const [panel, setPanel] = useState(null)
@@ -98,9 +97,9 @@ export default function Dashboard({ children, title = 'Client Dashboard', active
             <a className={activePage === 'trp' ? 'dash-nav-active' : undefined} href="/dashboard/trp" aria-current={activePage === 'trp' ? 'page' : undefined}>TRP route finder</a>
           </nav>
           <details className="dash-account" ref={dropdown}>
-            <summary><span className="dash-avatar">{initials}</span><span className="dash-account-copy"><small>Logged in as</small><strong>{account.name}</strong></span><Icon name="chevron" /></summary>
+            <summary><span className="dash-avatar">{initials}</span><span className="dash-account-copy"><small>Logged in as</small><strong>{user.name}</strong></span><Icon name="chevron" /></summary>
             <div className="dash-account-menu">
-              <div className="dash-menu-identity"><strong>{account.name}</strong><span>{account.cooperative}</span><span className="dash-approved"><Icon name="check" /> Approved account</span></div>
+              <div className="dash-menu-identity"><strong>{user.name}</strong><span>{user.cooperative_name}</span><span className="dash-approved"><Icon name="check" /> Approved account</span></div>
               <button type="button" onClick={() => openPanel('profile')}><Icon name="user" /> My account</button>
               <ThemeToggle />
               <button type="button" onClick={() => signOut().catch((error) => setLogoutError(error.message))}><Icon name="logout" /> Sign out</button>{logoutError && <p role="alert">{logoutError}</p>}
@@ -157,9 +156,9 @@ export default function Dashboard({ children, title = 'Client Dashboard', active
 
       <footer className="dash-footer"><div className="dash-footer-inner"><div className="dash-footer-brand"><span className="dash-seal"><img src={seal} alt="" /></span><div><strong>City Government of Butuan</strong><p>City Transportation and Traffic Management Department</p><small>TRACES · Connecting services. Moving forward.</small></div></div><div><strong>Visit us</strong><p>City Hall Building, J.P. Rosales Avenue<br />Doongan, Butuan City</p></div><div><strong>Stay connected</strong><a href="mailto:cttmd@butuan.gov.ph">cttmd@butuan.gov.ph</a><a href="https://www.facebook.com/ButuanCTTMD" target="_blank" rel="noreferrer">CTTMD Facebook ↗</a></div></div><div className="dash-footer-bottom">TRACES Client Portal <span>City of Butuan · CTTMD</span></div></footer>
 
-      <dialog ref={dialog} className={`dash-dialog${panel === 'franchise' ? ' dash-franchise-dialog' : ''}`} aria-labelledby="service-panel-title" onClick={(event) => { if (event.target === dialog.current) dialog.current.close() }}>
+      <dialog ref={dialog} className={`dash-dialog${panel === 'franchise' ? ' dash-franchise-dialog' : ''}`} aria-labelledby="service-panel-title" onClose={() => setPanel(null)} onClick={(event) => { if (event.target === dialog.current) dialog.current.close() }}>
         <div className="dash-dialog-inner"><button className="dash-dialog-close" type="button" aria-label="Close panel" onClick={() => dialog.current.close()}><Icon name="close" /></button><span className="dash-eyebrow">TRACES CLIENT PORTAL</span><h2 id="service-panel-title">{panelTitle}</h2>
-          {panel === 'profile' ? <><span className="dash-approved"><Icon name="check" /> Administrator approved</span><dl className="dash-profile"><dt>Authorized representative</dt><dd>{account.name}</dd><dt>Cooperative</dt><dd>{account.cooperative}</dd><dt>Official email</dt><dd>{account.email}</dd></dl><p className="dash-panel-note">Your cooperative account is approved by the administrator.</p><AccountAuditTrail events={user.account_audit_trail || []} /></> : <><p>{panel === 'complaint' ? 'Report concerns about tricycle operations and transportation services.' : panel === 'franchise' ? 'Choose the service that matches your cooperative’s application.' : currentService?.description}</p><form onSubmit={(event) => {
+          {panel === 'profile' ? <CooperativeAccountProfile /> : <><p>{panel === 'complaint' ? 'Report concerns about tricycle operations and transportation services.' : panel === 'franchise' ? 'Choose the service that matches your cooperative’s application.' : currentService?.description}</p><form onSubmit={(event) => {
             event.preventDefault()
             if (panel === 'permit') { window.location.assign('/applications/special-permit'); return }
             if (panel === 'franchise' && !franchiseType) return
@@ -187,7 +186,7 @@ export default function Dashboard({ children, title = 'Client Dashboard', active
                 </div>
               </fieldset>
             )}
-            {panel === 'permit' && <label>Cooperative<input value={account.cooperative} readOnly /></label>}
+            {panel === 'permit' && <label>Cooperative<input value={user.cooperative_name} readOnly /></label>}
             {panel === 'inspection' && <label>Inspection service<select defaultValue="Request an inspection schedule"><option>Request an inspection schedule</option><option>View inspection requirements</option><option>Check inspection status</option></select></label>}
             <p className="dash-panel-note">{panel === 'permit' || (panel === 'franchise' && ['new', 'substitution', 'renewal'].includes(franchiseType)) ? 'Continue to the application page to encode units and upload requirements.' : 'This service is being prepared.'}</p>{notice && <p className="dash-service-notice" role="status">{notice}</p>}<div className="dash-dialog-actions"><button className="dash-button dash-outline" type="button" onClick={() => dialog.current.close()}>Close</button><button className="dash-button dash-primary" type="submit" disabled={panel === 'franchise' && !franchiseType}>{panel === 'complaint' ? 'Check availability' : 'Continue'}<Icon name="arrow" /></button></div>
           </form></>}
