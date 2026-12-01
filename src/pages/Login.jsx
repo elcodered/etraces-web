@@ -2,7 +2,8 @@ import AccountAuditTrail from '../components/AccountAuditTrail.jsx'
 import { accountStatus } from '../lib/accountApproval.js'
 import { useEffect, useState } from 'react'
 import AuthHeader from '../components/AuthHeader.jsx'
-import { api, roleHome } from '../lib/auth'
+import { api, loginDestination } from '../lib/auth'
+import { watchSession } from '../lib/sessionLifecycle.js'
 import './Login.css'
 import './PacdDashboard.css'
 
@@ -23,11 +24,25 @@ export default function Login({ portal = 'client' }) {
   const [accountReview, setAccountReview] = useState(null)
   const [replacementFiles, setReplacementFiles] = useState({})
   const [reason, setReason] = useState('')
+  const [checkingSession, setCheckingSession] = useState(true)
   const errors = validate(values)
 
   useEffect(() => {
     document.title = isPacd ? 'PACD Personnel Sign-in | TRACES' : 'Sign-in | TRACES Client Access'
   }, [isPacd])
+
+  useEffect(() => watchSession({
+    onChecking: () => setCheckingSession(true),
+    onUser: (user) => {
+      const destination = loginDestination(user, window.location.search)
+      if (destination) { window.location.replace(destination); return }
+      setCheckingSession(false)
+    },
+    onError: (error) => {
+      if (error.status !== 401) setMessage(error.message)
+      setCheckingSession(false)
+    },
+  }), [])
 
   function handleChange(event) {
     setValues((current) => ({ ...current, [event.target.name]: event.target.value }))
@@ -51,8 +66,7 @@ export default function Login({ portal = 'client' }) {
     setLoading(true)
     try {
       const { user } = await api('/auth/login', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ login: values.email.trim(), password: values.password }) })
-      const next = new URLSearchParams(window.location.search).get('next')
-      window.location.assign((user.access_role || user.role) === 'client' && next === '/inspections/book' ? next : roleHome(user.access_role || user.role))
+      window.location.replace(loginDestination(user, window.location.search))
     } catch (error) { setMessage(error.message); setAccountReview(error.accountReview || null) } finally { setLoading(false) }
   }
 
@@ -76,6 +90,7 @@ export default function Login({ portal = 'client' }) {
 
         <div className="cgb-login-body">
           <h2>{isPacd ? 'PACD Personnel Sign-in' : 'Sign-in'}</h2>{isPacd && <p className="cgb-pacd-intro">Sign in to review complaints, follow your workload and record actions taken.</p>}
+          {checkingSession ? <p role="status">Checking your session…</p> : <>
           {message && <div role="alert" className="cgb-login-alert">{message}</div>}
           <form onSubmit={handleSubmit} noValidate>
             <div className="cgb-field-group">
@@ -118,6 +133,7 @@ export default function Login({ portal = 'client' }) {
             <button type="submit" className="cgb-login-button" disabled={loading}>{loading ? 'Signing in…' : 'LOGIN'}</button>
           </form>
           {accountReview && <section className="account-requirements" aria-label="Account requirements"><h3>{accountStatus(accountReview.status)}</h3><p>{({ pending: 'Your documents are awaiting review. No action is required at this time.', in_review: 'An administrator is reviewing your documents.', revision: 'Please address the review notes and submit the requested replacements.', rejected: 'Your account was rejected. Contact CTTMD about the decision.' })[accountReview.status]}</p>{accountReview.review_notes && <p><strong>Latest review notes:</strong> {accountReview.review_notes}</p>}{accountReview.status === 'revision' && <form onSubmit={replaceDocuments}><p>Replace the documents requested below, explain your corrections, and submit them for review.</p>{[['board_resolution', 'Cooperative board resolution'], ['representative_id', 'Representative’s valid ID'], ['cooperative_document', 'Cooperative registration / accreditation']].map(([key, label]) => <label key={key}>{label}<input type="file" accept=".pdf,.jpg,.jpeg,.png" disabled={loading} onChange={(event) => setReplacementFiles((current) => ({ ...current, [key]: event.target.files[0] }))} /></label>)}<label>Corrections made<textarea required maxLength={5000} value={reason} onChange={(event) => setReason(event.target.value)} /></label><button type="submit" className="cgb-login-button" disabled={loading || !reason.trim() || !Object.values(replacementFiles).some(Boolean)}>{loading ? 'Submitting…' : 'Submit replacement documents'}</button></form>}<AccountAuditTrail events={accountReview.account_audit_trail || []} /></section>}
+          </>}
           <div className="cgb-guest-access"><span>Just looking around?</span><a href="/guest" className="cgb-guest-button">Continue as guest <span aria-hidden="true">→</span></a><small>Explore services and requirements without an account.</small><a href="/e-sumbong" className="cgb-guest-button">File or track a complaint <span aria-hidden="true">→</span></a></div>
           <div className="cgb-auth-footer">
             {isPacd ? <a href="/login" className="cgb-secondary-button">Client sign-in</a> : <><p>New to TRACES Client Access?</p><a href="/signup" className="cgb-secondary-button">Sign up</a><a href="/pacd/login" className="cgb-pacd-link">PACD personnel sign-in →</a></>}

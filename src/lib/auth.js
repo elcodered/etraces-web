@@ -7,6 +7,13 @@ export function useUpdateAuth() { return useContext(AuthUpdateContext) }
 
 export const roleHome = (role) => ({ inspector: '/admin', evaluator: '/admin', admin: '/admin', pacd: '/pacd/dashboard', client: '/dashboard' })[role] || '/login'
 
+export function loginDestination(user, search = '') {
+  if (!user || user.status !== 'approved') return null
+  const role = user.access_role || user.role
+  const next = new URLSearchParams(search).get('next')
+  return role === 'client' && next === '/inspections/book' ? next : roleHome(role)
+}
+
 export async function api(path, options = {}) {
   const method = options.method || 'GET'
   const headers = { Accept: 'application/json', ...options.headers }
@@ -40,5 +47,5 @@ export async function api(path, options = {}) {
 
 export async function signOut(loginPath = '/login') {
   await api('/auth/logout', { method: 'POST' })
-  window.location.assign(loginPath)
+  window.location.replace(loginPath)
 }
