@@ -1,0 +1,20 @@
+.reports-generation { display: grid; gap: 20px; }
+.reports-intro, .reports-pagination { display: flex; align-items: center; justify-content: space-between; gap: 16px; flex-wrap: wrap; }
+.reports-intro h2 { margin: 0 0 8px; font-size: 21px; }
+.reports-intro p, .reports-note { margin: 0; color: var(--theme-muted, #7491aa); font-size: 12px; line-height: 1.8; }
+.reports-filters { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px; padding: 22px; border: 1px solid var(--theme-border, #dce8f3); border-radius: 10px; background: var(--theme-surface, #fff); }
+.reports-filters label { display: grid; align-content: start; gap: 8px; font-size: 12px; font-weight: 600; min-width: 0; }
+.reports-filters input, .reports-filters select { width: 100%; min-width: 0; box-sizing: border-box; padding: 11px; border: 1px solid var(--theme-border, #dce8f3); border-radius: 7px; color: inherit; background: var(--theme-surface, #fff); font: inherit; }
+.reports-filter-actions { display: flex; align-items: end; gap: 10px; flex-wrap: wrap; }
+.reports-totals { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 16px; }
+.reports-totals > div { display: grid; gap: 12px; padding: 22px; border: 1px solid var(--theme-border, #dce8f3); border-radius: 10px; background: var(--theme-surface, #fff); }
+.reports-totals span { color: var(--theme-muted, #7491aa); font-size: 12px; }
+.reports-totals strong { font-size: 30px; font-variant-numeric: tabular-nums; }
+.reports-table { overflow-x: auto; border: 1px solid var(--theme-border, #dce8f3); border-radius: 10px; background: var(--theme-surface, #fff); }
+.reports-table .reports-number { text-align: right; font-variant-numeric: tabular-nums; }
+.reports-table tfoot { background: var(--theme-subtle, #eaf3fd); font-weight: 700; }
+.reports-empty, .reports-table > p { padding: 22px; font-size: 13px; }
+.reports-pagination { font-size: 12px; }
+.reports-pagination span { flex: 1; }
+.reports-generation button:disabled { opacity: .55; cursor: not-allowed; }
+@media (max-width: 650px) { .reports-filters, .reports-totals { grid-template-columns: 1fr; } }

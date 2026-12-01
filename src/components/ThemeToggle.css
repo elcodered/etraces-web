@@ -1,0 +1,8 @@
+.theme-control { padding: 12px; border-bottom: 1px solid var(--theme-border, #edf2f7); margin-bottom: 7px; }
+.theme-label { display: block; margin-bottom: 9px; font-size: 11px; font-weight: 600; color: var(--theme-muted, #728397); }
+.theme-options { display: flex; gap: 4px; padding: 4px; background: var(--theme-subtle, #f0f5fa); border-radius: 8px; }
+.theme-options button { display: flex; align-items: center; justify-content: center; gap: 7px; flex: 1; padding: 9px 10px; border: 1px solid transparent; border-radius: 6px; font: inherit; font-size: 12px; color: var(--theme-muted, #728397); background: transparent; cursor: pointer; }
+.theme-options button[aria-pressed="true"] { background: var(--theme-surface, #fff); border-color: var(--theme-border, #d5e8fa); color: var(--theme-accent, #1976d2); box-shadow: 0 1px 4px #0000000d; font-weight: 600; }
+.theme-options button:hover { color: var(--theme-accent, #1976d2); }
+.theme-options button:focus-visible { outline: 3px solid #75b6f4; outline-offset: 2px; }
+.theme-options svg { width: 16px; height: 16px; }

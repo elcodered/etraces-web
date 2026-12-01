@@ -1,0 +1,11 @@
+* { box-sizing: border-box; }
+body {
+  margin: 0;
+  font-family: 'Roboto', 'Segoe UI', Arial, sans-serif;
+  font-size: 13px;
+  line-height: 1.5;
+  color: #495057;
+  background: #8dbbe7;
+}
+h1, h2 { line-height: 1.2; }
+button, input { margin: 0; }

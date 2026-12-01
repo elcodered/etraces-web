@@ -1,0 +1,21 @@
+.user-roles { display: grid; gap: 20px; }
+.user-roles p { margin: 0; line-height: 1.6; }
+.user-role-cards { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 16px; }
+.user-role-cards article, .user-role-editor { padding: 22px; border: 1px solid var(--theme-border, #dce4e0); border-radius: 14px; background: var(--theme-surface, #fff); }
+.user-roles h2 { margin: 0 0 10px; font-size: 17px; }
+.user-role-filters, .user-role-actions, .user-role-pagination { display: flex; gap: 14px; align-items: end; flex-wrap: wrap; }
+.user-roles label { display: grid; gap: 8px; font-size: 13px; font-weight: 600; }
+.user-role-filters label:first-child { flex: 1; min-width: 220px; }
+.user-roles input, .user-roles select { padding: 12px; border: 1px solid var(--theme-border, #dce4e0); border-radius: 8px; background: var(--theme-surface, #fff); color: inherit; font: inherit; }
+.user-role-editor { display: grid; gap: 14px; }
+.user-role-table { overflow-x: auto; }
+.user-role-table td { vertical-align: top; }
+.user-role-pagination { align-items: center; }
+.user-role-pagination span { flex: 1; }
+.user-roles button:disabled { opacity: .5; cursor: not-allowed; }
+@media (max-width: 760px) { .user-role-cards { grid-template-columns: 1fr; } }
+
+.user-role-fields { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px; }
+.user-role-fields label { align-content: start; }
+.user-role-fields input { min-width: 0; width: 100%; box-sizing: border-box; }
+@media (max-width: 760px) { .user-role-fields { grid-template-columns: 1fr; } }

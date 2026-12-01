@@ -1,0 +1,61 @@
+.cgb-signup-card { max-width: 660px; }
+.cgb-signup-card .cgb-login-header { height: auto; padding: 32px 40px; }
+.cgb-signup-card .cgb-government-lockup { max-width: 418px; margin: 0 auto; }
+.cgb-signup-card .cgb-system-copy { margin-top: 30px; }
+.cgb-signup-card .cgb-system-copy h1 { max-width: 490px; margin: 0 auto; }
+.cgb-signup-body { padding: 32px 40px; }
+.cgb-signup-intro { text-align: center; margin-bottom: 30px; }
+.cgb-access-label { color: var(--theme-accent, #1976d2); font-size: 11px; font-weight: 700; letter-spacing: 1.8px; }
+.cgb-signup-intro h2 { margin: 8px 0; font-size: 26px; }
+.cgb-signup-intro p { margin: 0; color: var(--theme-muted, #697583); font-size: 14px; }
+.cgb-signup-section { min-width: 0; margin: 0 0 26px; padding: 0; border: 0; }
+.cgb-signup-section legend {
+    display: flex; align-items: center; gap: 10px; width: 100%;
+    padding: 0 0 13px; margin-bottom: 20px; border-bottom: 1px solid var(--theme-border, #e5edf5);
+    color: var(--theme-text, #31516f); font-size: 14px; font-weight: 600;
+}
+.cgb-signup-section legend span {
+    display: inline-flex; align-items: center; justify-content: center;
+    width: 26px; height: 26px; border-radius: 50%;
+    background: var(--theme-subtle, #edf5fd); color: var(--theme-accent, #1976d2); font-size: 11px;
+}
+.cgb-signup-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 20px; }
+.cgb-signup-grid .cgb-field-group { min-width: 0; margin-bottom: 0; }
+.cgb-field-wide { grid-column: 1 / -1; }
+.cgb-signup-grid label { font-size: 14px; }
+.cgb-signup-grid .form-control { height: 44px; }
+.cgb-signup-grid .cgb-password-toggle { height: 42px; line-height: 42px; }
+.cgb-optional { color: var(--theme-muted, #76818e); font-size: 12px; font-weight: 400; }
+.cgb-field-hint { margin: 6px 0 0; color: var(--theme-muted, #697583); font-size: 12px; }
+.cgb-create-account { min-height: 44px; margin-top: 0; font-size: 15px; }
+.cgb-signup-footer { margin-top: 24px; }
+.cgb-registration-notice {
+    margin-bottom: 24px; padding: 14px 16px; border: 1px solid var(--theme-border, #bfd8f0);
+    border-radius: 6px; color: var(--theme-accent, #245682); background: var(--theme-subtle, #eff7ff); font-size: 14px;
+}
+.cgb-verification-intro { margin: -5px 0 20px; color: var(--theme-muted, #697583); font-size: 13px; }
+.cgb-document-list { display: grid; gap: 22px; }
+.cgb-document-field { margin-bottom: 0; }
+.cgb-document-field label { margin-bottom: 5px; font-size: 14px; }
+.cgb-document-description { margin: 0 0 12px; font-size: 12px; color: var(--theme-muted, #697583); }
+.cgb-document-upload { padding: 18px; border: 1px dashed var(--theme-border, #b3cee8); border-radius: 8px; background: var(--theme-page, #f7fbff); }
+.cgb-document-upload:focus-within { border-color: #1976d2; box-shadow: 0 0 0 3px rgba(25, 118, 210, 0.12); }
+.cgb-upload-icon { width: 22px; height: 22px; margin-right: 9px; vertical-align: middle; color: var(--theme-accent, #1976d2); }
+.cgb-document-formats { font-size: 12px; color: var(--theme-muted, #58738d); }
+.cgb-document-upload input[type="file"] { display: block; width: 100%; margin-top: 14px; font: inherit; color: var(--theme-muted, #58738d); }
+.cgb-document-upload input::file-selector-button {
+    margin-right: 12px; padding: 9px 14px; border: 1px solid var(--theme-border, #bfd5ea);
+    border-radius: 4px; background: var(--theme-surface, #fff); color: var(--theme-accent, #1976d2); font: inherit; font-weight: 600; cursor: pointer;
+}
+.cgb-document-upload input::file-selector-button:hover { background: var(--theme-subtle, #edf5fd); }
+.cgb-document-selection { display: flex; align-items: baseline; gap: 12px; margin-top: 12px; font-size: 12px; }
+.cgb-document-selection span { min-width: 0; overflow-wrap: anywhere; color: var(--theme-text, #31516f); }
+.cgb-document-selection small { color: var(--theme-muted, #697583); white-space: nowrap; }
+.cgb-document-selection button { flex-shrink: 0; margin-left: auto; padding: 4px; border: 0; background: transparent; color: var(--theme-accent, #1976d2); text-decoration: underline; cursor: pointer; }
+.cgb-document-invalid { border-color: #dc3545; }
+@media (max-width: 640px) {
+    .cgb-signup-card .cgb-login-header { min-height: 0; padding: 30px 26px; }
+    .cgb-signup-body { padding: 28px 24px; }
+    .cgb-signup-intro h2 { font-size: 24px; }
+    .cgb-signup-grid { grid-template-columns: 1fr; }
+}

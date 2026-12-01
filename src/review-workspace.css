@@ -1,0 +1,131 @@
+/* Shared staff review surfaces, including administrator, evaluator, inspection and PACD views. */
+.admin-detail {
+  width: min(820px, 100%);
+  background: var(--theme-page, #f5f8fc);
+  color: var(--theme-text, #111827);
+  font-size: 16px;
+  line-height: 1.6;
+}
+.admin-detail-full:not(.admin-detail-with-preview) .admin-record-review { max-width: 1480px; }
+.admin-detail-heading { padding: 32px 36px 20px; gap: 24px; }
+.admin-detail-heading .dash-eyebrow { font-size: 13px; letter-spacing: 1.5px; }
+.admin-detail-heading h2 { font-size: clamp(28px, 3vw, 36px); line-height: 1.25; margin: 12px 0; }
+.admin-detail-heading > div > span:last-child { font-size: 16px; line-height: 1.6; }
+.admin-detail .admin-icon-button { min-width: 44px; min-height: 44px; flex-shrink: 0; }
+.admin-detail .admin-icon-button svg { width: 22px; height: 22px; }
+.admin-detail-summary { padding: 0 36px 28px; gap: 12px 18px; font-size: 14px; }
+.admin-detail .admin-demo-tag { font-size: 13px; }
+.admin-detail :is(.admin-badge, .document-resubmitted-badge, .document-initial-badge) { font-size: 13px; padding: 6px 12px; }
+.admin-detail-tabs { padding: 0 36px; gap: 32px; overflow-x: auto; }
+.admin-detail-tabs button { min-height: 60px; padding: 17px 0; font-size: 16px; font-weight: 600; white-space: nowrap; }
+.admin-detail-content { padding: 32px 36px; min-height: 0; }
+.admin-detail h3 { font-size: 20px; line-height: 1.4; color: var(--theme-text, #111827); margin-bottom: 24px; }
+.admin-review-section {
+  background: var(--theme-surface, #fff);
+  border: 1px solid var(--theme-border, #dbe7f3);
+  border-radius: 16px;
+  padding: 28px;
+  margin-bottom: 24px;
+}
+.admin-review-section:last-child { margin-bottom: 0; }
+.admin-review-section > h3 { border-bottom: 1px solid var(--theme-border, #dbe7f3); padding-bottom: 18px; }
+.admin-detail .admin-definition { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 24px 40px; }
+.admin-review-section > .admin-definition { margin-bottom: 0; }
+.admin-detail .admin-definition dt { font-size: 14px; line-height: 1.5; margin-bottom: 8px; }
+.admin-detail .admin-definition dd { font-size: 17px; line-height: 1.65; font-weight: 500; color: var(--theme-text, #111827); }
+.admin-detail :is(.admin-panel-note, .admin-request-copy, .admin-approval-hint, .admin-feedback) { font-size: 15px; line-height: 1.8; }
+.admin-detail .admin-panel-note { padding: 18px 20px; background: var(--theme-subtle, #edf4fc); border-radius: 10px; }
+.admin-detail .admin-document-entry { padding: 20px; margin-bottom: 18px; border: 1px solid var(--theme-border, #dbe7f3); border-radius: 14px; background: var(--theme-surface, #fff); }
+.admin-detail .admin-document { flex-wrap: wrap; gap: 16px; padding: 0 0 20px; }
+.admin-detail .admin-document > div { flex: 1; min-width: min(200px, 100%); }
+.admin-detail .admin-document strong { font-size: 17px; font-weight: 600; line-height: 1.5; }
+.admin-detail .admin-document small { font-size: 14px; line-height: 1.6; margin: 7px 0 12px; }
+.admin-detail .admin-document-icon { width: 40px; height: 44px; }
+.admin-detail .admin-link { min-height: 44px; font-size: 14px; }
+.admin-detail .admin-document-entry .document-compliance-form, .admin-detail .document-audit { margin-left: 0; }
+.admin-detail .document-audit { padding: 20px; }
+.admin-detail .document-compliance-form label { font-size: 15px; font-weight: 500; }
+.admin-detail .document-compliance-form :is(select, textarea, input), .admin-detail .document-compliance-form button { font-size: 15px; min-height: 44px; }
+.admin-detail .document-compliance-form :is(small, p),
+.admin-detail :is(.document-audit-summary, .document-audit-heading, .document-audit summary, .document-nc-notice, .document-client-reply) { font-size: 14px; line-height: 1.7; }
+.admin-detail .document-audit :is(small, time, .document-audit-timezone) { font-size: 13px; }
+.admin-detail .document-audit p:not(.document-audit-timezone), .admin-detail .document-audit-preview { font-size: 14px; }
+.admin-detail .admin-unit { padding: 24px; border-radius: 14px; background: var(--theme-surface, #fff); }
+.admin-detail .admin-unit > strong { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 12px; font-size: 18px; }
+.admin-detail .admin-unit > strong > span { float: none; font-size: 14px; }
+.admin-detail .admin-history { padding-left: 26px; }
+.admin-detail .admin-history li { padding-bottom: 28px; }
+.admin-detail .admin-history strong { font-size: 17px; font-weight: 600; color: var(--theme-text, #111827); }
+.admin-detail .admin-history p { font-size: 16px; line-height: 1.8; }
+.admin-detail .admin-history small { font-size: 14px; }
+.admin-detail .admin-decision { margin: 0 36px 28px; padding: 28px; background: var(--theme-surface, #fff); border: 1px solid var(--theme-border, #dbe7f3); border-radius: 16px; }
+.admin-detail .admin-decision h3 { flex-wrap: wrap; gap: 10px; }
+.admin-detail .admin-decision h3 > span { font-size: 13px; }
+.admin-detail .admin-decision-options { gap: 12px; }
+.admin-detail .admin-decision-options button { min-height: 46px; padding: 12px 18px; font-size: 15px; border-radius: 8px; }
+.admin-detail .admin-decision :is(label, summary) { font-size: 16px; }
+.admin-detail .admin-decision summary { cursor: pointer; font-weight: 600; }
+.admin-detail .admin-decision :is(textarea, input) { font-size: 16px; line-height: 1.6; }
+.admin-detail .admin-decision textarea { min-height: 120px; }
+.admin-detail .dash-button { font-size: 15px; min-height: 46px; padding: 12px 18px; }
+.admin-detail .permit-admin-processing { margin: 0 36px 28px; }
+.admin-detail .permit-admin-processing .permit-progress { padding: 28px; border-radius: 16px; }
+.admin-detail .permit-progress-heading > strong { font-size: 16px; }
+.admin-detail .permit-progress li > strong { font-size: 15px; line-height: 1.6; }
+.admin-detail .permit-progress li :is(small, time) { font-size: 13px; }
+.admin-detail .permit-admin-next { padding: 24px; background: var(--theme-surface, #fff); border: 1px solid var(--theme-border, #dbe7f3); border-radius: 14px; }
+.admin-detail .permit-admin-next p { font-size: 16px; }
+.admin-detail-with-preview .admin-record-layout { grid-template-columns: minmax(0, 1fr) minmax(480px, 660px); }
+.admin-detail .document-preview-header h2 { font-size: 20px; }
+.admin-detail .document-preview-header .dash-eyebrow { font-size: 12px; }
+.admin-detail .document-preview-footer { flex-wrap: wrap; }
+.admin-detail .document-preview-footer > span { font-size: 14px; }
+.admin-detail .document-preview-footer > div { flex-wrap: wrap; gap: 12px; }
+.admin-document-preview .document-preview-header h2 { font-size: 22px; }
+.admin-document-preview .document-preview-header .dash-eyebrow { font-size: 12px; }
+.admin-document-preview .document-preview-footer > span { font-size: 14px; }
+.admin-document-preview .document-preview-footer .dash-button { font-size: 15px; min-height: 44px; }
+
+/* Inline inspection and complaint reviews use the same readable type scale. */
+:is(.inspection-admin-booking, .sumbong-admin .sumbong-record) { padding: 28px; border-radius: 16px; font-size: 16px; line-height: 1.7; }
+:is(.inspection-admin-booking, .sumbong-admin .sumbong-record) > summary { font-size: 16px; gap: 20px; }
+:is(.inspection-admin-booking, .sumbong-admin .sumbong-record) > summary strong { font-size: 18px; }
+:is(.inspection-admin-booking, .sumbong-admin .sumbong-record) > summary small { font-size: 14px; }
+.inspection-admin-details { padding: 28px 0; gap: 24px 36px; }
+.inspection-admin-details dt { font-size: 14px; }
+.inspection-admin-details dd { font-size: 17px; line-height: 1.65; color: var(--theme-text, #111827); }
+.inspection-admin-booking > form, .sumbong-admin .sumbong-record > form { padding: 24px; background: var(--theme-subtle, #edf4fc); border: 1px solid var(--theme-border, #dbe7f3); border-radius: 12px; margin-top: 24px; }
+.inspection-admin-review { margin-top: 0; gap: 0 24px; }
+.inspection-admin .inspection-field, .sumbong-admin .sumbong-field { font-size: 15px; }
+.inspection-admin .inspection-field :is(input, select, textarea), .sumbong-admin .sumbong-field :is(input, select, textarea) { font-size: 16px; min-height: 46px; }
+.inspection-admin .inspection-field small, .sumbong-admin .sumbong-hint { font-size: 14px; line-height: 1.8; }
+.inspection-admin .inspection-history-documents button { font-size: 15px; min-height: 44px; }
+:is(.inspection-admin, .sumbong-admin) .dash-button { min-height: 46px; font-size: 15px; }
+.sumbong-admin .sumbong-review section { padding: 24px; margin-top: 24px; background: var(--theme-surface, #fff); border: 1px solid var(--theme-border, #dbe7f3); border-radius: 12px; }
+.sumbong-admin :is(.sumbong-review-heading h3, .sumbong-identity-review h3, .sumbong-resolution-upload h3) { font-size: 20px; }
+.sumbong-admin .sumbong-review dl > div { grid-template-columns: 190px minmax(0, 1fr); gap: 24px; font-size: 16px; padding-top: 18px; }
+.sumbong-admin .sumbong-review dt { font-size: 14px; }
+.sumbong-admin .sumbong-review dd { color: var(--theme-text, #111827); }
+.sumbong-admin :is(.sumbong-id-file, .sumbong-id-history, .sumbong-resolution-files li > div, .sumbong-resolution-heading p) { font-size: 15px; }
+.sumbong-admin :is(.sumbong-timeline time, .sumbong-id-history time, .sumbong-stages time, .sumbong-stages small) { font-size: 13px; }
+.sumbong-admin .sumbong-timeline p { font-size: 16px; }
+.sumbong-admin .sumbong-stages strong { font-size: 16px; }
+:is(.admin-detail, .inspection-admin, .sumbong-admin) :is(button, summary, a, input, textarea, select):focus-visible { outline: 3px solid var(--theme-accent, #155ea8); outline-offset: 3px; }
+
+@media (max-width: 700px) {
+  .admin-detail-heading { padding: 24px 20px 18px; }
+  .admin-detail-summary { padding: 0 20px 22px; }
+  .admin-detail .admin-demo-tag { margin-left: 0; }
+  .admin-detail-tabs { padding: 0 20px; gap: 24px; }
+  .admin-detail-content { padding: 24px 20px; }
+  .admin-detail .admin-definition { grid-template-columns: minmax(0, 1fr); gap: 22px; }
+  .admin-review-section, .admin-detail .admin-unit { padding: 20px; }
+  .admin-detail .admin-decision { margin: 0 20px 24px; padding: 20px; }
+  .admin-detail .permit-admin-processing { margin: 0 20px 24px; }
+  .admin-detail .permit-admin-processing .permit-progress { padding: 20px 12px; }
+  .admin-detail .admin-document-entry { padding: 16px; }
+  :is(.inspection-admin-booking, .sumbong-admin .sumbong-record) { padding: 20px; }
+  .inspection-admin-details { grid-template-columns: minmax(0, 1fr); }
+  .sumbong-admin .sumbong-review dl > div { grid-template-columns: minmax(0, 1fr); gap: 4px; }
+  .sumbong-admin .sumbong-review section, .inspection-admin-booking > form, .sumbong-admin .sumbong-record > form { padding: 18px; }
+}

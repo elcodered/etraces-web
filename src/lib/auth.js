@@ -1,0 +1,43 @@
+import { createContext, useContext } from 'react'
+
+export const AuthContext = createContext(null)
+export const AuthUpdateContext = createContext(null)
+export function useAuth() { return useContext(AuthContext) }
+export function useUpdateAuth() { return useContext(AuthUpdateContext) }
+
+export const roleHome = (role) => ({ inspector: '/admin', evaluator: '/admin', admin: '/admin', pacd: '/pacd/dashboard', client: '/dashboard' })[role] || '/login'
+
+export async function api(path, options = {}) {
+  const method = options.method || 'GET'
+  const headers = { Accept: 'application/json', ...options.headers }
+  if (!['GET', 'HEAD'].includes(method)) {
+    const csrf = await fetch('/api/auth/csrf', { credentials: 'same-origin', headers: { Accept: 'application/json' } })
+    if (!csrf.ok) throw new Error('Cannot connect to Laravel. Make sure the backend is running.')
+    headers['X-CSRF-TOKEN'] = (await csrf.json()).token
+  }
+  let response
+  try {
+    response = await fetch(`/api${path}`, { ...options, headers, credentials: 'same-origin' })
+  } catch {
+    throw new Error('Cannot connect to Laravel. Make sure the backend is running.')
+  }
+  let result
+  try { result = await response.json() } catch { throw new Error('The server did not return a valid response. Check that Laravel is running.') }
+  if (!response.ok) {
+    const error = new Error(Object.values(result.errors || {}).flat()[0] || result.message || 'The request could not be completed.')
+    if (response.status === 429) {
+      const retryAfter = Number(response.headers.get('Retry-After'))
+      error.retryAfter = Number.isFinite(retryAfter) && retryAfter > 0 ? Math.ceil(retryAfter) : 60
+      error.message = `Please wait ${error.retryAfter} seconds before trying again.`
+    }
+    error.status = response.status
+    error.errors = result.errors
+    throw error
+  }
+  return result
+}
+
+export async function signOut(loginPath = '/login') {
+  await api('/auth/logout', { method: 'POST' })
+  window.location.assign(loginPath)
+}

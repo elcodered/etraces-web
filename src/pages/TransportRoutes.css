@@ -1,0 +1,7 @@
+.client-route-guide { max-width: 1280px; min-height: 0; margin: auto; padding: 30px 32px 0; border: 0; background: transparent; font-family: inherit; }
+.client-route-back { margin-bottom: 24px; }
+.client-route-back svg { transform: rotate(180deg); }
+
+@media (max-width: 760px) {
+  .client-route-guide { padding: 24px 20px 0; }
+}

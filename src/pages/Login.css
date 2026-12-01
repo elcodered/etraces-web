@@ -1,0 +1,305 @@
+.cgb-login-page {
+    min-height: 100vh;
+    padding: 48px 24px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    overflow: auto;
+    background-color: #8dbbe7;
+    background-image: url("../assets/images/backgroundcgb.svg");
+    background-position: center;
+    background-repeat: no-repeat;
+    background-size: cover;
+    font-family: "Roboto", "Segoe UI", Arial, sans-serif;
+}
+
+.cgb-login-card {
+    width: 100%;
+    max-width: 500px;
+    overflow: hidden;
+    border: 1px solid rgba(255, 255, 255, 0.78);
+    border-radius: 12px;
+    background: transparent;
+    box-shadow: 0 12px 36px rgba(14, 61, 105, 0.1);
+}
+
+.cgb-login-header {
+    height: 300px;
+    padding: 40px 40px 32px;
+    color: #fff;
+    background-image:
+        linear-gradient(180deg, rgba(51, 134, 224, 0.3), rgba(15, 83, 168, 0.32)),
+        url("../assets/images/backgroundcgb.svg");
+    background-position: center;
+    background-repeat: no-repeat;
+    background-size: cover;
+}
+
+.cgb-government-lockup {
+    display: flex;
+    align-items: center;
+    gap: 16px;
+}
+
+.cgb-government-seal {
+    width: 76px;
+    height: 76px;
+    flex: 0 0 auto;
+    object-fit: contain;
+    transform: scale(1.88);
+}
+
+.cgb-government-copy {
+    flex: 1;
+    font-size: 17px;
+    font-weight: 400;
+    line-height: 1.55;
+}
+
+.cgb-government-copy p {
+    margin: 0;
+}
+
+.cgb-government-copy .cgb-republic {
+    margin-bottom: 3px;
+    padding-bottom: 3px;
+    border-bottom: 2px solid rgba(255, 255, 255, 0.9);
+}
+
+.cgb-system-copy {
+    margin-top: 45px;
+    text-align: center;
+}
+
+.cgb-system-copy h1 {
+    margin: 0;
+    color: #fff;
+    font-size: 22px;
+    font-weight: 400;
+    line-height: 1.3;
+}
+
+.cgb-system-copy p {
+    margin: 6px 0 0;
+    font-size: 16px;
+}
+
+.cgb-login-body {
+    min-height: 390px;
+    padding: 25px 40px 39px;
+    background: var(--theme-surface, #fff);
+}
+
+.cgb-login-body h2 {
+    margin: 0 0 45px;
+    color: var(--theme-text, #292d32);
+    font-size: 24px;
+    font-weight: 700;
+    text-align: center;
+}
+
+.cgb-login-alert {
+    margin: -32px 0 20px;
+    font-size: 14px;
+}
+
+.cgb-field-group {
+    margin-bottom: 25px;
+}
+
+.cgb-field-group label {
+    display: block;
+    margin-bottom: 8px;
+    color: var(--theme-text, #353a40);
+    font-size: 16px;
+    font-weight: 400;
+}
+
+.cgb-field-group .form-control {
+    height: 40px;
+    padding: 8px 13px;
+    border: 1px solid var(--theme-border, #b8bcc2);
+    border-radius: 4px;
+    color: var(--theme-text, #25292e);
+    font-size: 16px;
+    box-shadow: none;
+}
+
+.cgb-field-group .form-control:focus {
+    border-color: #1976d2;
+    box-shadow: 0 0 0 3px rgba(25, 118, 210, 0.14);
+}
+
+.cgb-password-field {
+    position: relative;
+}
+
+.cgb-password-field .form-control {
+    padding-right: 44px;
+}
+
+.cgb-password-toggle {
+    position: absolute;
+    top: 1px;
+    right: 1px;
+    width: 42px;
+    height: 38px;
+    padding: 0;
+    border: 0;
+    background: transparent;
+    color: var(--theme-muted, #73777b);
+    font-size: 22px;
+    line-height: 38px;
+}
+
+.cgb-password-toggle:hover,
+.cgb-password-toggle:focus-visible {
+    color: var(--theme-accent, #1976d2);
+}
+
+.cgb-login-button {
+    width: 100%;
+    min-height: 36px;
+    margin-top: 25px;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 9px;
+    border: 0;
+    border-radius: 4px;
+    background: #1976d2;
+    color: #fff;
+    font-size: 14px;
+    font-weight: 600;
+    transition: background-color 0.15s ease, box-shadow 0.15s ease;
+}
+
+.cgb-login-button:hover:not(:disabled),
+.cgb-login-button:focus-visible {
+    background: #125fae;
+    box-shadow: 0 0 0 3px rgba(25, 118, 210, 0.2);
+}
+
+.cgb-login-button:disabled {
+    cursor: wait;
+    opacity: 0.72;
+}
+
+@media (max-width: 640px) {
+    .cgb-login-page {
+        padding: 20px 14px;
+        align-items: flex-start;
+    }
+
+    .cgb-login-header {
+        min-height: 278px;
+        padding: 34px 26px 32px;
+    }
+
+    .cgb-government-lockup {
+        gap: 14px;
+    }
+
+    .cgb-government-seal {
+        width: 68px;
+        height: 68px;
+    }
+
+    .cgb-government-copy {
+        font-size: 15px;
+    }
+
+    .cgb-system-copy {
+        margin-top: 46px;
+    }
+
+    .cgb-system-copy h1 {
+        font-size: 22px;
+    }
+
+    .cgb-system-copy p {
+        font-size: 16px;
+    }
+
+    .cgb-login-body {
+        min-height: 380px;
+        padding: 28px 26px 38px;
+    }
+
+    .cgb-login-body h2 {
+        margin-bottom: 38px;
+        font-size: 25px;
+    }
+}
+
+.cgb-field-group .form-control {
+    display: block;
+    width: 100%;
+    font-family: inherit;
+    line-height: 1.5;
+    background: var(--theme-surface, #fff);
+    outline: none;
+}
+
+.cgb-field-group .form-control[aria-invalid="true"] {
+    border-color: #dc3545;
+}
+
+.cgb-field-error {
+    margin-top: 4px;
+    color: var(--theme-danger, #b02a37);
+    font-size: 13px;
+}
+
+.cgb-login-alert {
+    padding: 12px 16px;
+    color: var(--theme-danger, #842029);
+    background: var(--theme-danger-bg, #f8d7da);
+    border: 1px solid var(--theme-border, #f5c2c7);
+    border-radius: 4px;
+}
+
+.cgb-password-toggle,
+.cgb-login-button {
+    cursor: pointer;
+    font-family: inherit;
+}
+
+.cgb-password-toggle svg {
+    width: 22px;
+    height: 22px;
+    vertical-align: middle;
+    fill: currentColor;
+}
+
+.cgb-auth-footer {
+    margin-top: 28px;
+    padding-top: 22px;
+    border-top: 1px solid var(--theme-border, #e5edf5);
+    text-align: center;
+    font-size: 14px;
+    color: var(--theme-muted, #697583);
+}
+
+.cgb-auth-footer p { margin: 0; }
+.cgb-auth-footer a { color: var(--theme-accent, #1976d2); font-weight: 600; text-underline-offset: 3px; }
+.cgb-auth-footer a:hover { color: var(--theme-accent, #125fae); }
+.cgb-secondary-button {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    min-height: 40px;
+    margin-top: 12px;
+    border: 1px solid #1976d2;
+    border-radius: 4px;
+    text-decoration: none;
+    transition: background-color 0.15s ease;
+}
+.cgb-secondary-button:hover { background: var(--theme-subtle, #edf5fd); }
+.cgb-guest-access { margin-top: 22px; text-align: center; display: grid; gap: 9px; }
+.cgb-guest-access > span { color: var(--theme-muted, #728397); font-size: 12px; }
+.cgb-guest-button { display: flex; justify-content: center; align-items: center; gap: 12px; min-height: 42px; padding: 10px 15px; background: var(--theme-subtle, #edf5fd); color: var(--theme-accent, #1976d2); border: 1px solid var(--theme-border, #d5e6f7); border-radius: 5px; text-decoration: none; font-size: 14px; font-weight: 600; }
+.cgb-guest-button:hover { border-color: var(--theme-accent, #1976d2); }
+.cgb-guest-button:focus-visible { outline: 3px solid #b8d9fa; outline-offset: 3px; }
+.cgb-guest-access small { color: var(--theme-muted, #8295a7); font-size: 11px; line-height: 1.6; }
+.cgb-secondary-button:focus-visible { outline: 3px solid #b8d9fa; outline-offset: 3px; }

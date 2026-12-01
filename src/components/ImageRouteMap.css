@@ -1,0 +1,19 @@
+.image-route-map { position: relative; overflow: hidden; border: 1px solid var(--theme-border, #d5e2ee); border-radius: 12px; background: var(--theme-surface, white); color: var(--theme-text, #183553); }
+.traces-dashboard .image-route-map .image-route-canvas, .guest-guide .image-route-map .image-route-canvas { display: block; width: 100%; height: 510px; touch-action: none; cursor: grab; background: #e4ebf0; }
+.image-route-map .image-route-canvas:active { cursor: grabbing; }
+.traces-dashboard .image-route-compact .image-route-canvas, .guest-guide .image-route-compact .image-route-canvas { height: 220px; }
+.image-route-badge { position: absolute; top: 12px; left: 12px; padding: 6px 10px; z-index: 1; border: 1px solid var(--theme-border, #d5e2ee); background: var(--theme-surface, #ffffffed); border-radius: 6px; font-size: 11px; pointer-events: none; }
+.image-route-main, .image-route-benefiting, .image-route-halo { fill: none; stroke-linecap: round; stroke-linejoin: round; }
+.image-route-halo { stroke: white; stroke-width: 7px; opacity: .8; }
+.image-route-main { stroke: #087bf0; stroke-width: 4px; stroke-dasharray: 1; animation: image-route-draw 3.5s ease-out both; }
+.image-route-benefiting { stroke: #ee6b32; stroke-width: 3px; opacity: .9; }
+.image-route-tools { display: flex; align-items: center; flex-wrap: wrap; gap: 8px; padding: 12px; border-top: 1px solid var(--theme-border, #d5e2ee); }
+.image-route-tools button { padding: 7px 10px; border: 1px solid var(--theme-border, #d5e2ee); border-radius: 6px; background: var(--theme-surface, white); color: inherit; font: inherit; font-size: 11px; cursor: pointer; }
+.image-route-tools label { display: inline-flex !important; align-items: center; flex-direction: row !important; gap: 5px !important; font-size: 11px !important; margin-left: 5px; }
+.image-route-note { padding: 0 12px 12px; margin: 0; color: var(--theme-muted, #70869b); font-size: 11px; line-height: 1.7; }
+.image-route-error { position: absolute; inset: 60px 20px auto; padding: 20px; border-radius: 8px; background: var(--theme-surface, white); }
+.image-route-map:fullscreen { padding: 18px; }
+.traces-dashboard .image-route-map:fullscreen .image-route-canvas, .guest-guide .image-route-map:fullscreen .image-route-canvas { height: calc(100vh - 150px); }
+@keyframes image-route-draw { from { stroke-dashoffset: 1; } to { stroke-dashoffset: 0; } }
+@media (prefers-reduced-motion: reduce) { .image-route-main { animation: none; stroke-dasharray: none; } }
+@media (max-width: 640px) { .traces-dashboard .image-route-map .image-route-canvas, .guest-guide .image-route-map .image-route-canvas { height: 350px; } .traces-dashboard .image-route-compact .image-route-canvas, .guest-guide .image-route-compact .image-route-canvas { height: 200px; } }

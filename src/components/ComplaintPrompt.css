@@ -1,0 +1,21 @@
+.complaint-prompt { position: fixed; right: max(24px, env(safe-area-inset-right)); bottom: max(22px, env(safe-area-inset-bottom)); z-index: 40; display: flex; flex-direction: column; align-items: flex-end; gap: 15px; font-family: inherit; }
+.complaint-prompt-message { position: relative; width: 270px; box-sizing: border-box; padding: 24px 24px 20px; border: 1px solid var(--theme-border, #dce8f3); border-radius: 20px 20px 6px 20px; background: var(--theme-surface, #fff); color: var(--theme-text, #193b5b); box-shadow: 0 10px 40px #071d3526; animation: complaint-prompt-appear .35s ease-out both; }
+.complaint-prompt-message::after { content: ''; position: absolute; right: 20px; bottom: -7px; width: 12px; height: 12px; transform: rotate(45deg); background: var(--theme-surface, #fff); border-right: 1px solid var(--theme-border, #dce8f3); border-bottom: 1px solid var(--theme-border, #dce8f3); }
+.complaint-prompt-dismiss { position: absolute; right: 6px; top: 6px; display: grid; place-items: center; width: 30px; height: 30px; padding: 6px; color: var(--theme-muted, #718397); border: 0; background: transparent; border-radius: 50%; cursor: pointer; }
+.complaint-prompt-dismiss:hover { background: var(--theme-subtle, #edf5fc); }
+.complaint-prompt-dismiss svg { width: 16px; height: 16px; }
+.complaint-prompt-eyebrow { display: block; padding-right: 8px; margin-bottom: 10px; color: var(--theme-accent, #2167ac); font-size: 8px; font-weight: 800; letter-spacing: 1.1px; }
+.complaint-prompt-message > strong { display: block; font-size: 17px; font-weight: 750; line-height: 1.5; letter-spacing: -.3px; }
+.complaint-prompt-message > p { margin: 9px 0 16px; color: var(--theme-muted, #627b91); font-size: 12px; line-height: 1.75; }
+.complaint-prompt-action { display: inline-flex; gap: 12px; align-items: center; color: var(--theme-accent, #196bb6); font-size: 12px; font-weight: 750; text-decoration: none; }
+.complaint-prompt-action svg { width: 17px; height: 17px; transition: transform .15s; }
+.complaint-prompt-action:hover svg { transform: translateX(3px); }
+.complaint-prompt-mascot { display: flex; align-items: center; flex-direction: column; gap: 5px; text-decoration: none; color: var(--theme-accent, #196bb6); border-radius: 50%; }
+.complaint-prompt-character { width: 72px; height: 72px; border-radius: 50%; background: linear-gradient(145deg, #3794e6, #195b9c); border: 2px solid #ffffffba; box-shadow: 0 6px 22px #071d3538; transition: transform .2s; }
+.complaint-prompt-mascot:hover .complaint-prompt-character { transform: translateY(-3px) rotate(-5deg); }
+.complaint-prompt-mascot > span { padding: 3px 8px; border-radius: 10px; font-size: 10px; font-weight: 750; background: var(--theme-surface, #fff); border: 1px solid var(--theme-border, #dce8f3); }
+.complaint-prompt a:focus-visible, .complaint-prompt button:focus-visible { outline: 3px solid var(--theme-accent, #196bb6); outline-offset: 4px; }
+@keyframes complaint-prompt-appear { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: translateY(0); } }
+@media (max-width: 600px) { .complaint-prompt { right: max(14px, env(safe-area-inset-right)); bottom: max(14px, env(safe-area-inset-bottom)); gap: 12px; } .complaint-prompt-message { width: min(250px, calc(100vw - 28px)); padding: 22px 20px 18px; } .complaint-prompt-character { width: 60px; height: 60px; } }
+@media (max-height: 500px) { .complaint-prompt-message { display: none; } }
+@media (prefers-reduced-motion: reduce) { .complaint-prompt-message { animation: none; } .complaint-prompt-character, .complaint-prompt-action svg { transition: none; } .complaint-prompt-mascot:hover .complaint-prompt-character, .complaint-prompt-action:hover svg { transform: none; } }
