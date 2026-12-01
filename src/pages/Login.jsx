@@ -1,3 +1,5 @@
+import AccountAuditTrail from '../components/AccountAuditTrail.jsx'
+import { accountStatus } from '../lib/accountApproval.js'
 import { useEffect, useState } from 'react'
 import AuthHeader from '../components/AuthHeader.jsx'
 import { api, roleHome } from '../lib/auth'
@@ -18,6 +20,9 @@ export default function Login({ portal = 'client' }) {
   const [showPassword, setShowPassword] = useState(false)
   const [message, setMessage] = useState('')
   const [loading, setLoading] = useState(false)
+  const [accountReview, setAccountReview] = useState(null)
+  const [replacementFiles, setReplacementFiles] = useState({})
+  const [reason, setReason] = useState('')
   const errors = validate(values)
 
   useEffect(() => {
@@ -27,6 +32,8 @@ export default function Login({ portal = 'client' }) {
   function handleChange(event) {
     setValues((current) => ({ ...current, [event.target.name]: event.target.value }))
     setMessage('')
+    setAccountReview(null)
+    setReplacementFiles({})
   }
 
   function handleBlur(event) {
@@ -46,6 +53,19 @@ export default function Login({ portal = 'client' }) {
       const { user } = await api('/auth/login', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ login: values.email.trim(), password: values.password }) })
       const next = new URLSearchParams(window.location.search).get('next')
       window.location.assign((user.access_role || user.role) === 'client' && next === '/inspections/book' ? next : roleHome(user.access_role || user.role))
+    } catch (error) { setMessage(error.message); setAccountReview(error.accountReview || null) } finally { setLoading(false) }
+  }
+
+  async function replaceDocuments(event) {
+    event.preventDefault()
+    if (loading) return
+    setLoading(true)
+    const body = new FormData()
+    body.append('login', values.email.trim()); body.append('password', values.password); body.append('reason', reason.trim())
+    Object.entries(replacementFiles).forEach(([key, file]) => { if (file) body.append(key, file) })
+    try {
+      const result = await api('/auth/registration/documents', { method: 'POST', body })
+      setAccountReview(result.account_review); setMessage(result.message); setReplacementFiles({}); setReason('')
     } catch (error) { setMessage(error.message) } finally { setLoading(false) }
   }
 
@@ -97,6 +117,7 @@ export default function Login({ portal = 'client' }) {
             </div>
             <button type="submit" className="cgb-login-button" disabled={loading}>{loading ? 'Signing in…' : 'LOGIN'}</button>
           </form>
+          {accountReview && <section className="account-requirements" aria-label="Account requirements"><h3>{accountStatus(accountReview.status)}</h3><p>{({ pending: 'Your documents are awaiting review. No action is required at this time.', in_review: 'An administrator is reviewing your documents.', revision: 'Please address the review notes and submit the requested replacements.', rejected: 'Your account was rejected. Contact CTTMD about the decision.' })[accountReview.status]}</p>{accountReview.review_notes && <p><strong>Latest review notes:</strong> {accountReview.review_notes}</p>}{accountReview.status === 'revision' && <form onSubmit={replaceDocuments}><p>Replace the documents requested below, explain your corrections, and submit them for review.</p>{[['board_resolution', 'Cooperative board resolution'], ['representative_id', 'Representative’s valid ID'], ['cooperative_document', 'Cooperative registration / accreditation']].map(([key, label]) => <label key={key}>{label}<input type="file" accept=".pdf,.jpg,.jpeg,.png" disabled={loading} onChange={(event) => setReplacementFiles((current) => ({ ...current, [key]: event.target.files[0] }))} /></label>)}<label>Corrections made<textarea required maxLength={5000} value={reason} onChange={(event) => setReason(event.target.value)} /></label><button type="submit" className="cgb-login-button" disabled={loading || !reason.trim() || !Object.values(replacementFiles).some(Boolean)}>{loading ? 'Submitting…' : 'Submit replacement documents'}</button></form>}<AccountAuditTrail events={accountReview.account_audit_trail || []} /></section>}
           <div className="cgb-guest-access"><span>Just looking around?</span><a href="/guest" className="cgb-guest-button">Continue as guest <span aria-hidden="true">→</span></a><small>Explore services and requirements without an account.</small><a href="/e-sumbong" className="cgb-guest-button">File or track a complaint <span aria-hidden="true">→</span></a></div>
           <div className="cgb-auth-footer">
             {isPacd ? <a href="/login" className="cgb-secondary-button">Client sign-in</a> : <><p>New to TRACES Client Access?</p><a href="/signup" className="cgb-secondary-button">Sign up</a><a href="/pacd/login" className="cgb-pacd-link">PACD personnel sign-in →</a></>}

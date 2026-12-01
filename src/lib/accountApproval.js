@@ -1,0 +1,3 @@
+export const accountStatus = (status) => ({ pending: 'Awaiting review', in_review: 'In review', approved: 'Approved', revision: 'Needs changes', rejected: 'Rejected' })[status] || status || 'Not registered'
+export const accountAction = (action) => ({ registered: 'Registration received', document_replaced: 'Document replaced', document_reviewed: 'Document review', reviewed: 'Account reviewed', corrections_requested: 'Corrections requested', approved: 'Account approved', rejected: 'Account rejected', reopened: 'Account reopened', legacy_review: 'Previous review (limited history)' })[action] || action
+

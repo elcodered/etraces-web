@@ -30,6 +30,7 @@ export async function api(path, options = {}) {
       error.retryAfter = Number.isFinite(retryAfter) && retryAfter > 0 ? Math.ceil(retryAfter) : 60
       error.message = `Please wait ${error.retryAfter} seconds before trying again.`
     }
+    error.accountReview = result.account_review
     error.status = response.status
     error.errors = result.errors
     throw error

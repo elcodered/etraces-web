@@ -1,0 +1,9 @@
+.account-audit { margin-top: 20px; overflow-wrap: anywhere; }
+.account-audit > p, .account-audit small { color: var(--theme-muted, #65758a); font-size: 12px; }
+.account-audit ol { padding-left: 20px; max-height: 360px; overflow-y: auto; }
+.account-audit li { padding: 8px 0; }
+.account-audit li p { margin: 5px 0; font-size: 13px; white-space: pre-wrap; }
+.account-requirements { margin: 20px 0; padding: 16px; border: 1px solid var(--theme-border, #d7e0e8); border-radius: 12px; }
+.account-requirements > p { white-space: pre-wrap; }
+.account-requirements label { display: block; margin: 12px 0; font-size: 13px; }
+.account-requirements input, .account-requirements textarea { display: block; max-width: 100%; margin-top: 6px; }

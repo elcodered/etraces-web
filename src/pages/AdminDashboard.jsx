@@ -1,3 +1,5 @@
+import AccountAuditTrail from '../components/AccountAuditTrail.jsx'
+import { accountAction } from '../lib/accountApproval.js'
 import { useCallback, useEffect, useRef, useState } from 'react'
 import SpecialPermitProcessingControl from '../components/SpecialPermitProcessingControl.jsx'
 import Icon from '../components/PortalIcon.jsx'
@@ -19,7 +21,6 @@ import RouteFleetDialog, { AuthorizedUnitsEditor } from '../components/RouteFlee
 import seal from '../assets/images/Butuan_logo.png'
 import { mapApplication, documentStatus } from '../lib/franchise'
 import { api, useAuth, signOut } from '../lib/auth'
-import { createUuid } from '../lib/uuid.js'
 import './Dashboard.css'
 import './AdminDashboard.css'
 
@@ -36,8 +37,8 @@ function Badge({ status }) { return <span className={`admin-badge admin-badge-${
 
 function mapAccount(user) {
   const status = { pending: 'Awaiting review', in_review: 'In review', approved: 'Approved', revision: 'Needs changes', rejected: 'Rejected' }[user.status]
-  return { id: `COOP-${user.id}`, apiId: user.id, name: user.cooperative_name, registration: user.registration_number, representative: user.name, email: user.email, contact: user.contact_number, status, submitted: user.created_at.slice(0, 10), reviewedAt: user.reviewed_at, reviewNotes: user.review_notes,
-    documents: user.documents.map((doc) => ({ ...doc, id: `${user.id}-${doc.key}`, filename: doc.available ? 'Private verification document' : null, reviewed: user.status === 'approved' })) }
+  return { id: `COOP-${user.id}`, apiId: user.id, name: user.cooperative_name, registration: user.registration_number, representative: user.name, email: user.email, contact: user.contact_number, status, submitted: user.created_at.slice(0, 10), reviewedAt: user.reviewed_at, reviewNotes: user.review_notes, auditTrail: user.account_audit_trail || [],
+    documents: user.documents.map((doc) => ({ ...doc, id: `${user.id}-${doc.key}`, filename: doc.available ? 'Private verification document' : null, reviewed: doc.reviewed })) }
 }
 
 export default function AdminDashboard() {
@@ -62,8 +63,7 @@ export default function AdminDashboard() {
   const updateFleetCount = useCallback((code, count) => {
     setRoutes((items) => items.map((item) => item.code === code ? { ...item, existingUnitCount: count } : item))
   }, [])
-  const [requests, setRequests] = useState([])
-  const [events, setEvents] = useState([])
+  const [requests] = useState([])
   const [selection, setSelection] = useState(null)
   const [previewDocument, setPreviewDocument] = useState(null)
   const [detailTab, setDetailTab] = useState('Details')
@@ -94,6 +94,7 @@ export default function AdminDashboard() {
   const documents = [...accounts, ...apps].flatMap((record) => record.documents.map((doc) => ({ ...doc, ownerId: record.id, ownerKind: record.kind, name: record.kind === 'cooperative' ? record.name : coopName(record.coop), status: documentStatus(doc) })))
   const attention = allRecords.filter((record) => pendingStatuses.includes(record.status))
   const selected = selection && allRecords.find((record) => record.kind === selection.kind && record.id === selection.id)
+  const decisionReasonRequired = (['Needs changes', 'Rejected'].includes(decision) || (selected.kind === 'cooperative' && (decision === 'Approved' || ['Approved', 'Rejected'].includes(selected.status))))
   const selectedCoop = selected && (selected.kind === 'cooperative' ? selected : cooperatives.find((coop) => coop.id === selected.coop) || { name: selected.cooperative?.name, status: selected.cooperative?.status === 'approved' ? 'Approved' : selected.cooperative?.status })
   const evaluationLocked = !isAdministrator && selected?.kind === 'application' && (!['new', 'special_permit'].includes(selected.application_type) || !['submitted', 'evaluating'].includes(selected.processing?.stage || 'submitted') || ['Approved', 'Rejected'].includes(selected.status))
   const selectedDocs = selected?.documents || []
@@ -101,12 +102,9 @@ export default function AdminDashboard() {
   const resubmissionCount = selectedDocs.reduce((count, doc) => count + (doc.resubmission_count || 0), 0)
   const requiresDocuments = selected?.kind === 'cooperative' || (selected?.kind === 'application' && ['New Franchise', 'Dropping and Substitution', 'Renewal of Franchise', 'Special Permit'].includes(selected?.type))
   const approvalBlocked = (requiresDocuments && selectedDocs.some((doc) => !doc.filename || !doc.reviewed)) || (selected?.kind === 'application' && selectedCoop?.status !== 'Approved') || (selected?.kind === 'application' && !['New Franchise', 'Dropping and Substitution', 'Renewal of Franchise', 'Special Permit'].includes(selected?.type))
-  const initialEvents = cooperatives.flatMap((record) => [
-    { id: `registration-${record.id}`, reference: record.id, kind: 'cooperative', action: 'Registration received', actor: record.representative, time: record.submitted, note: record.name },
-    ...(record.reviewedAt ? [{ id: `review-${record.id}`, reference: record.id, kind: 'cooperative', action: `Account ${record.status.toLowerCase()}`, actor: 'Administrator', time: record.reviewedAt, note: record.reviewNotes || '' }] : []),
-  ])
+  const initialEvents = cooperatives.flatMap((record) => record.auditTrail.map((entry) => ({ ...entry, id: `account-${entry.id}`, reference: record.id, kind: 'cooperative', action: accountAction(entry.action), time: new Intl.DateTimeFormat('en-PH', { timeZone: 'Asia/Manila', dateStyle: 'medium', timeStyle: 'short' }).format(new Date(entry.at)), note: entry.reason })))
   const applicationEvents = applications.flatMap((record) => (record.events || []).map((event) => ({ ...event, id: `application-event-${event.id}`, reference: record.id, kind: 'application' })))
-  const activity = [...events, ...applicationEvents, ...initialEvents].sort((a, b) => (Date.parse(b.at || b.time) || 0) - (Date.parse(a.at || a.time) || 0))
+  const activity = [...applicationEvents, ...initialEvents].sort((a, b) => (Date.parse(b.at || b.time) || 0) - (Date.parse(a.at || a.time) || 0))
 
   function navigate(next) { if (next === 'Routes' || routeSubsections.includes(next)) setRouteMenuOpen(true); setSection(next); setSearch(''); setStatus('All statuses'); setFeedback('') }
   async function updateRouteStatus(route, nextStatus) {
@@ -125,13 +123,6 @@ export default function AdminDashboard() {
     setSelection({ kind, id }); setPreviewDocument(null); setDetailTab(tab); setDecision(''); setNote(''); setFeedback('')
     dialog.current.showModal()
   }
-  function logAction(action, record, details = '') {
-    setEvents((current) => [{ id: createUuid(), reference: record.id, kind: record.kind, action, actor: administrator.name, time: new Intl.DateTimeFormat('en-PH', { timeZone: 'Asia/Manila', dateStyle: 'medium', timeStyle: 'short' }).format(new Date()), note: details }, ...current])
-  }
-  function updateRecord(transform) {
-    const setter = selection.kind === 'cooperative' ? setCooperatives : selection.kind === 'application' ? setApplications : setRequests
-    setter((current) => current.map((record) => record.id === selection.id ? transform(record) : record))
-  }
   async function markDocument(doc, review = { reviewed: !doc.reviewed }) {
     if (selected.kind === 'application') {
       setSaving(true)
@@ -142,9 +133,12 @@ export default function AdminDashboard() {
       } catch (error) { setFeedback(error.message) } finally { setSaving(false) }
       return
     }
-    updateRecord((record) => ({ ...record, documents: record.documents.map((item) => item.id === doc.id ? { ...item, reviewed: !item.reviewed } : item) }))
-    logAction(doc.reviewed ? 'Document review reopened' : 'Document marked reviewed', selected, doc.label)
-    setFeedback('Document marked for this review. Save an account decision to persist the approval or review outcome.')
+    setSaving(true)
+    try {
+      await api(`/admin/accounts/${selected.apiId}/documents/${doc.key}`, { method: 'PATCH', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ reviewed: !doc.reviewed }) })
+      const result = await api('/admin/accounts')
+      setCooperatives(result.users.map(mapAccount)); setFeedback('Document review saved.')
+    } catch (error) { setFeedback(error.message) } finally { setSaving(false) }
   }
   async function saveDecision(event) {
     event.preventDefault()
@@ -155,7 +149,6 @@ export default function AdminDashboard() {
       await api(`/admin/${selected.kind === 'application' ? 'applications' : 'accounts'}/${selected.apiId}`, { method: 'PATCH', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ status: serverStatus, review_notes: note.trim() || null }) })
       const [accounts, applicationList] = await Promise.all([isAdministrator ? api('/admin/accounts') : Promise.resolve({ users: [] }), api('/franchise/applications')])
       setCooperatives(accounts.users.map(mapAccount)); setApplications(applicationList.applications.map(mapApplication))
-      if (selected.kind === 'cooperative') logAction(`Status changed to ${decision}`, selected, note.trim())
       setDecision(''); setNote(''); setFeedback('Review decision saved to MySQL. No notification email was sent.')
     } catch (error) { setFeedback(error.message) } finally { setSaving(false) }
   }
@@ -239,13 +232,14 @@ export default function AdminDashboard() {
           <div className="admin-detail-tabs" aria-label="Record sections">{['Details', 'Documents', ...(selected.kind === 'application' ? ['Units'] : []), 'History'].map((tab) => <button key={tab} className={detailTab === tab ? 'is-active' : ''} onClick={() => setDetailTab(tab)} aria-pressed={detailTab === tab}>{tab}{tab === 'Documents' ? ` (${selectedDocs.length})` : ''}</button>)}</div>
           <div className="admin-detail-content">
             {detailTab === 'Details' && <><section className="admin-review-section"><h3>Cooperative &amp; representative</h3><dl className="admin-definition">{[['Cooperative name', selectedCoop?.name], ['Registration / accreditation no.', selectedCoop?.registration || 'Not provided'], ['Authorized representative', selectedCoop?.representative], ['Official email', selectedCoop?.email], ['Contact number', selectedCoop?.contact], ['Account status', selectedCoop?.status]].map(([key, value]) => <div key={key}><dt>{key}</dt><dd>{value}</dd></div>)}</dl></section>{selected.kind === 'application' && <section className="admin-review-section"><h3>Route application</h3><dl className="admin-definition">{[['Application type', selected.type], ...(selected.application_type === 'dropping_substitution' ? [['Franchise Ordinance No.', selected.franchise_number], ...(selected.reason ? [['Reason', selected.reason]] : [])] : []), ['Route applied', selected.route], ['Route name', selected.route_name], ['Authorized units', selected.current_authorized_units ?? selected.authorized_units ?? 'N/A'], ['Authorized units at submission', selected.authorized_units ?? 'N/A'], ...(selected.application_type === 'special_permit' ? [['Reason for application', selected.reason_label], ...(selected.reason ? [['Other reason', selected.reason]] : [])] : []), ['Proposed units', selected.count], ...(['New Franchise', 'Renewal of Franchise'].includes(selected.type) ? [['NAU undertaking', selected.count < selected.authorized_units ? 'Required — below TRP allocation' : 'Not required']] : [])].map(([key, value]) => <div key={key}><dt>{key}</dt><dd>{value}</dd></div>)}</dl></section>}{selected.kind === 'request' && <><h3>Request details</h3><p className="admin-request-copy">{selected.details}</p><dl className="admin-definition">{[['Category', selected.category || requests.find((record) => record.id === selected.id)?.kind], ['Unit', selected.unit || 'Not provided'], ['Location', selected.location || 'Not provided']].map(([key, value]) => <div key={key}><dt>{key}</dt><dd>{value}</dd></div>)}</dl><p className="admin-panel-note">These service forms are not yet implemented on the client. This record illustrates the receiving queue.</p></>}</>}
-            {detailTab === 'Documents' && <><h3>Document checklist</h3><p className="admin-panel-note">The first available document opens alongside this checklist. Hover over a document heading or select Preview document to switch files. Select a previous version to compare it. Files are accessible only to authenticated administrators.</p>{!selectedDocs.length && <div className="admin-empty"><Icon name="document" /><p>No documents have been supplied for this record.</p></div>}{selectedDocs.map((doc) => <div className={`admin-document-entry${activePreview?.id === doc.id ? ' is-previewed' : ''}`} key={doc.id}><div className="admin-document" onPointerEnter={(event) => { if (event.pointerType === 'mouse' && doc.url) setPreviewDocument(doc) }} onFocusCapture={() => { if (doc.url) setPreviewDocument(doc) }}><span className="admin-document-icon"><Icon name="document" /></span><div><strong>{doc.label}</strong><small>{doc.filename || 'Required document is missing'}</small><Badge status={documentStatus(doc)} /></div>{doc.url && <button className="admin-link" type="button" onClick={() => setPreviewDocument(doc)}>Preview document</button>}{selected.kind !== 'application' && <button className="admin-link" disabled={!doc.filename || saving} onClick={() => markDocument(doc)}>{doc.reviewed ? 'Reopen review' : 'Mark reviewed'}</button>}</div>{selected.kind === 'application' && <AdminDocumentReview key={`${doc.id}-${doc.review_status}-${doc.responded_at}`} document={doc} disabled={saving || evaluationLocked || selected.status === 'Approved'} onSave={markDocument} onPreview={setPreviewDocument} />}</div>)}</>}
+            {detailTab === 'Documents' && <><h3>Document checklist</h3><p className="admin-panel-note">The first available document opens alongside this checklist. Hover over a document heading or select Preview document to switch files. Select a previous version to compare it. Files are accessible only to authenticated administrators.</p>{!selectedDocs.length && <div className="admin-empty"><Icon name="document" /><p>No documents have been supplied for this record.</p></div>}{selectedDocs.map((doc) => <div className={`admin-document-entry${activePreview?.id === doc.id ? ' is-previewed' : ''}`} key={doc.id}><div className="admin-document" onPointerEnter={(event) => { if (event.pointerType === 'mouse' && doc.url) setPreviewDocument(doc) }} onFocusCapture={() => { if (doc.url) setPreviewDocument(doc) }}><span className="admin-document-icon"><Icon name="document" /></span><div><strong>{doc.label}</strong><small>{doc.filename || 'Required document is missing'}</small><Badge status={documentStatus(doc)} /></div>{doc.url && <button className="admin-link" type="button" onClick={() => setPreviewDocument(doc)}>Preview document</button>}{selected.kind !== 'application' && <button className="admin-link" disabled={!doc.filename || saving || ['Approved', 'Rejected'].includes(selected.status)} onClick={() => markDocument(doc)}>{doc.reviewed ? 'Reopen review' : 'Mark reviewed'}</button>}</div>{selected.kind === 'application' && <AdminDocumentReview key={`${doc.id}-${doc.review_status}-${doc.responded_at}`} document={doc} disabled={saving || evaluationLocked || selected.status === 'Approved'} onSave={markDocument} onPreview={setPreviewDocument} />}</div>)}</>}
             {detailTab === 'Units' && <><h3>Encoded operational units</h3><p className="admin-panel-note">Check each MV file, body number, plate number, and corresponding OR/CR.</p>{selected.units?.map((unit) => <div className="admin-unit" key={unit.id}><strong>{unit.body} <span>Route {unit.route}</span></strong><dl className="admin-definition"><div><dt>MV file number</dt><dd>{unit.mv}</dd></div><div><dt>Plate number</dt><dd>{unit.plate}</dd></div><div><dt>Unit to be substituted</dt><dd>{unit.replacement ? `MV ${unit.replacement.mv} · Body ${unit.replacement.body} · Plate ${unit.replacement.plate}` : 'Not applicable'}</dd></div><div><dt>OR/CR</dt><dd>{selectedDocs.find((doc) => doc.key === `orcr-${unit.id}`)?.filename || 'Not supplied in this sample workflow'}</dd></div></dl></div>)}</>}
-            {detailTab === 'History' && <><h3>{selected.kind === 'application' ? 'Application audit trail' : 'Record history'}</h3>{selected.kind === 'application' && <p className="admin-panel-note">Submission, correction notices, resubmissions, and review decisions. Times are shown in Philippine time.</p>}<ol className="admin-history">{activity.filter((entry) => entry.reference === selected.id).map((entry) => <li key={entry.id}><strong>{entry.action}</strong><p>{entry.note}</p><small>{entry.actor} · {entry.time}</small></li>)}</ol></>}
+            {detailTab === 'History' && selected.kind === 'cooperative' && <AccountAuditTrail events={selected.auditTrail} />}
+            {detailTab === 'History' && selected.kind !== 'cooperative' && <><h3>{selected.kind === 'application' ? 'Application audit trail' : 'Record history'}</h3>{selected.kind === 'application' && <p className="admin-panel-note">Submission, correction notices, resubmissions, and review decisions. Times are shown in Philippine time.</p>}<ol className="admin-history">{activity.filter((entry) => entry.reference === selected.id).map((entry) => <li key={entry.id}><strong>{entry.action}</strong><p>{entry.note}</p><small>{entry.actor} · {entry.time}</small></li>)}</ol></>}
           </div>
           {isAdministrator && selected.kind === 'application' && <AddFranchiseUnit key={selected.id} application={selected} onSaved={(record) => setApplications((items) => items.map((item) => item.apiId === record.id ? mapApplication(record) : item))} />}
           {['new', 'special_permit'].includes(selected.application_type) && <SpecialPermitProcessingControl key={selected.id} application={selected} onSaved={(record) => setApplications((items) => items.map((item) => item.apiId === record.id ? mapApplication(record) : item))} />}
-          {!evaluationLocked && <div className="admin-decision"><h3>Review decision <span>Saved to MySQL</span></h3>{approvalBlocked && <p className="admin-approval-hint">{selected.kind === 'application' && !['New Franchise', 'Dropping and Substitution', 'Renewal of Franchise', 'Special Permit'].includes(selected.type) ? 'Approval is unavailable until this application’s client workflow and requirements are defined.' : selected.kind === 'application' && selectedCoop?.status !== 'Approved' ? 'The cooperative account must be approved first.' : 'Review every required attachment before approving. Missing files must be supplied by the client.'}</p>}<div className="admin-decision-options">{['In review', 'Needs changes', 'Rejected', selected.kind === 'request' ? 'Completed' : 'Approved'].filter((value) => isAdministrator || ['In review', 'Needs changes'].includes(value)).filter((value) => value !== 'Approved' || selected.application_type !== 'special_permit' || selected.processing?.stage === 'completed').map((value) => <button key={value} className={decision === value ? 'is-selected' : ''} disabled={(value === 'Approved' && approvalBlocked) || selected.status === value} onClick={() => { setDecision(value); setNote(''); setFeedback('') }}>{value}</button>)}</div>{decision && <form onSubmit={saveDecision}><label htmlFor="admin-review-note">Review notes {['Needs changes', 'Rejected'].includes(decision) ? '(required)' : '(optional)'}</label><textarea id="admin-review-note" value={note} onChange={(event) => setNote(event.target.value)} required={['Needs changes', 'Rejected'].includes(decision)} placeholder="Record your findings or explain the corrections needed…" /><button className="dash-button dash-primary" type="submit" disabled={saving || (['Needs changes', 'Rejected'].includes(decision) && !note.trim())}>{saving ? 'Saving…' : 'Save review decision'}</button></form>}{feedback && <p className="admin-feedback" role="status">{feedback}</p>}</div>}
+          {!evaluationLocked && <div className="admin-decision"><h3>Review decision <span>Saved to MySQL</span></h3>{approvalBlocked && <p className="admin-approval-hint">{selected.kind === 'application' && !['New Franchise', 'Dropping and Substitution', 'Renewal of Franchise', 'Special Permit'].includes(selected.type) ? 'Approval is unavailable until this application’s client workflow and requirements are defined.' : selected.kind === 'application' && selectedCoop?.status !== 'Approved' ? 'The cooperative account must be approved first.' : 'Review every required attachment before approving. Missing files must be supplied by the client.'}</p>}<div className="admin-decision-options">{[...(selected.kind === 'cooperative' && ['Approved', 'Rejected'].includes(selected.status) ? ['Awaiting review'] : []), 'In review', 'Needs changes', 'Rejected', selected.kind === 'request' ? 'Completed' : 'Approved'].filter((value) => isAdministrator || ['In review', 'Needs changes'].includes(value)).filter((value) => value !== 'Approved' || selected.application_type !== 'special_permit' || selected.processing?.stage === 'completed').map((value) => <button key={value} className={decision === value ? 'is-selected' : ''} disabled={(value === 'Approved' && approvalBlocked) || selected.status === value} onClick={() => { setDecision(value); setNote(''); setFeedback('') }}>{value === 'Awaiting review' ? 'Reopen account' : value}</button>)}</div>{decision && <form onSubmit={saveDecision}><label htmlFor="admin-review-note">Review notes {decisionReasonRequired ? '(required)' : '(optional)'}</label><textarea id="admin-review-note" value={note} onChange={(event) => setNote(event.target.value)} required={decisionReasonRequired} placeholder="Record your findings or explain the corrections needed…" /><button className="dash-button dash-primary" type="submit" disabled={saving || (decisionReasonRequired && !note.trim())}>{saving ? 'Saving…' : 'Save review decision'}</button></form>}{feedback && <p className="admin-feedback" role="status">{feedback}</p>}</div>}
         </div></div>}
       </dialog>
     </div>

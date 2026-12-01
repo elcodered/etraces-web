@@ -1,3 +1,4 @@
+import AccountAuditTrail from '../components/AccountAuditTrail.jsx'
 import { useEffect, useRef, useState } from 'react'
 import seal from '../assets/images/Butuan_logo.png'
 import Icon from '../components/PortalIcon.jsx'
@@ -158,7 +159,7 @@ export default function Dashboard({ children, title = 'Client Dashboard', active
 
       <dialog ref={dialog} className={`dash-dialog${panel === 'franchise' ? ' dash-franchise-dialog' : ''}`} aria-labelledby="service-panel-title" onClick={(event) => { if (event.target === dialog.current) dialog.current.close() }}>
         <div className="dash-dialog-inner"><button className="dash-dialog-close" type="button" aria-label="Close panel" onClick={() => dialog.current.close()}><Icon name="close" /></button><span className="dash-eyebrow">TRACES CLIENT PORTAL</span><h2 id="service-panel-title">{panelTitle}</h2>
-          {panel === 'profile' ? <><span className="dash-approved"><Icon name="check" /> Administrator approved</span><dl className="dash-profile"><dt>Authorized representative</dt><dd>{account.name}</dd><dt>Cooperative</dt><dd>{account.cooperative}</dd><dt>Official email</dt><dd>{account.email}</dd></dl><p className="dash-panel-note">Your cooperative account is approved by the administrator.</p></> : <><p>{panel === 'complaint' ? 'Report concerns about tricycle operations and transportation services.' : panel === 'franchise' ? 'Choose the service that matches your cooperative’s application.' : currentService?.description}</p><form onSubmit={(event) => {
+          {panel === 'profile' ? <><span className="dash-approved"><Icon name="check" /> Administrator approved</span><dl className="dash-profile"><dt>Authorized representative</dt><dd>{account.name}</dd><dt>Cooperative</dt><dd>{account.cooperative}</dd><dt>Official email</dt><dd>{account.email}</dd></dl><p className="dash-panel-note">Your cooperative account is approved by the administrator.</p><AccountAuditTrail events={user.account_audit_trail || []} /></> : <><p>{panel === 'complaint' ? 'Report concerns about tricycle operations and transportation services.' : panel === 'franchise' ? 'Choose the service that matches your cooperative’s application.' : currentService?.description}</p><form onSubmit={(event) => {
             event.preventDefault()
             if (panel === 'permit') { window.location.assign('/applications/special-permit'); return }
             if (panel === 'franchise' && !franchiseType) return
