@@ -1,4 +1,5 @@
 import AccountAvatar from '../components/AccountAvatar.jsx'
+import { handleDialogClose } from '../lib/dialogEvents.js'
 import CooperativeAccountProfile from '../components/CooperativeAccountProfile.jsx'
 import { useEffect, useRef, useState } from 'react'
 import seal from '../assets/images/Butuan_logo.png'
@@ -156,7 +157,7 @@ export default function Dashboard({ children, title = 'Client Dashboard', active
 
       <footer className="dash-footer"><div className="dash-footer-inner"><div className="dash-footer-brand"><span className="dash-seal"><img src={seal} alt="" /></span><div><strong>City Government of Butuan</strong><p>City Transportation and Traffic Management Department</p><small>TRACES · Connecting services. Moving forward.</small></div></div><div><strong>Visit us</strong><p>City Hall Building, J.P. Rosales Avenue<br />Doongan, Butuan City</p></div><div><strong>Stay connected</strong><a href="mailto:cttmd@butuan.gov.ph">cttmd@butuan.gov.ph</a><a href="https://www.facebook.com/ButuanCTTMD" target="_blank" rel="noreferrer">CTTMD Facebook ↗</a></div></div><div className="dash-footer-bottom">TRACES Client Portal <span>City of Butuan · CTTMD</span></div></footer>
 
-      <dialog ref={dialog} className={`dash-dialog${panel === 'franchise' ? ' dash-franchise-dialog' : ''}`} aria-labelledby="service-panel-title" onClose={() => setPanel(null)} onClick={(event) => { if (event.target === dialog.current) dialog.current.close() }}>
+      <dialog ref={dialog} className={`dash-dialog${panel === 'franchise' ? ' dash-franchise-dialog' : ''}`} aria-labelledby="service-panel-title" onClose={(event) => handleDialogClose(event, () => setPanel(null))} onClick={(event) => { if (event.target === dialog.current) dialog.current.close() }}>
         <div className="dash-dialog-inner"><button className="dash-dialog-close" type="button" aria-label="Close panel" onClick={() => dialog.current.close()}><Icon name="close" /></button><span className="dash-eyebrow">TRACES CLIENT PORTAL</span><h2 id="service-panel-title">{panelTitle}</h2>
           {panel === 'profile' ? <CooperativeAccountProfile /> : <><p>{panel === 'complaint' ? 'Report concerns about tricycle operations and transportation services.' : panel === 'franchise' ? 'Choose the service that matches your cooperative’s application.' : currentService?.description}</p><form onSubmit={(event) => {
             event.preventDefault()
