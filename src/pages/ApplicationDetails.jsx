@@ -1,3 +1,4 @@
+import ApplicationReview from '../components/ApplicationReview.jsx'
 import { useEffect, useState } from 'react'
 import DocumentPreview from '../components/DocumentPreview.jsx'
 import { ClientDocumentResponse } from '../components/DocumentCompliance'
@@ -47,6 +48,7 @@ export default function ApplicationDetails({ reference }) {
           <header className="application-page-heading"><div><span className="dash-eyebrow">{application.type.toUpperCase()}</span><h1>{application.id}</h1><p>Submitted {formatDate(application.created_at)} <span>·</span> {user.cooperative_name}</p></div><button type="button" className="dash-button dash-outline" onClick={refreshApplication}><Icon name="clock" /> Refresh status</button></header>
           {application.processing && <SpecialPermitProgress application={application} />}<SpecialPermitCompletion application={application} onSaved={refreshApplication} />
           {(application.application_type !== 'special_permit' || ['Needs changes', 'Rejected'].includes(application.status)) && <><section className={`application-status-card application-status-${application.status.toLowerCase().replaceAll(' ', '-')}`} aria-label="Application status"><span className="application-status-icon"><Icon name={application.status === 'Approved' ? 'check' : 'clock'} /></span><div><strong>{application.status}</strong><p>{statusDescription[application.status]}</p></div><span className="application-received">Submission received ✓</span></section></>}
+          <ApplicationReview application={application} onSaved={refreshApplication} client />
           {application.reviewNotes && <section className="application-review-notes" aria-labelledby="review-notes-heading"><Icon name="message" /><div><h2 id="review-notes-heading">Administrator’s notes</h2><p>{application.reviewNotes}</p></div></section>}
           <nav className="application-section-nav" aria-label="Application sections"><a href="#application-overview">Overview</a><a href="#application-units">Operational units <span>{application.units.length}</span></a><a href="#application-documents">Documents <span>{application.documents.length}</span></a></nav>
           <div className="application-page-grid">
