@@ -5,6 +5,7 @@ export default function Icon({ name, ...props }) {
     arrow: <path d="M5 12h14m-6-6 6 6-6 6" />,
     chevron: <path d="m7 10 5 5 5-5" />,
     check: <><path d="m8 12 3 3 5-6" /><circle cx="12" cy="12" r="9" /></>,
+    road: <><path d="m7 3-4 18M17 3l4 18M12 3v3m0 4v4m0 4v3" /></>,
     receipt: <><path d="M5 3h14v18l-3-2-4 2-4-2-3 2V3Z" /><path d="M8 7h8m-8 4h8m-8 4h4" /></>,
     copy: <><rect x="8" y="8" width="12" height="13" rx="2" /><path d="M16 8V5a2 2 0 0 0-2-2H5a2 2 0 0 0-2 2v9a2 2 0 0 0 2 2h3" /></>,
     document: <><path d="M14 3H5v18h14V8l-5-5Zm0 0v5h5M8 12h8M8 16h6" /></>,

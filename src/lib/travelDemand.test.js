@@ -3,7 +3,7 @@ import assert from 'node:assert/strict'
 import { readFileSync } from 'node:fs'
 import { demandRows, demandSelectionRows, demandSummary, filterDemand, demandCsv, demandColor, overlayColor, assumedSurveyCoverage, surveyExpansionFactor, estimateTrips, measureDemandRows } from './travelDemand.js'
 
-const data = JSON.parse(readFileSync(new URL('../../../etraces-api/database/data/butuan-travel-demand.json', import.meta.url), 'utf8'))
+const data = JSON.parse(readFileSync(new URL('./fixtures/butuan-travel-demand.json', import.meta.url), 'utf8'))
 
 test('Agao flows preserve source direction and include the self trip exactly once', () => {
   const outgoing = demandRows(data, 'Agao')

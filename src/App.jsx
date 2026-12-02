@@ -18,6 +18,7 @@ export default function App() {
   if (path === '/pacd/login') return <Login portal="pacd" />
   if (path === '/pacd' || path === '/pacd/dashboard') return <SessionGate role="pacd"><PacdDashboard /></SessionGate>
   if (path === '/guest') return <GuestGuide />
+  if (path === '/guest/road-closure') return <GuestGuide view="road-closure" />
   if (path === '/guest/trp') return <GuestGuide view="trp" />
   if (path === '/e-sumbong/track') return <ComplaintTrackingPage />
   if (path === '/e-sumbong') return <ESumbong />
