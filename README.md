@@ -1,5 +1,41 @@
 # React + Vite
 
+## Backend connection per environment
+
+The frontend requests `/api` on its own origin. During `npm run dev`, Vite proxies
+these requests to `ETRACES_API_TARGET` (default: `http://127.0.0.1:8000`).
+Keep machine-specific settings in `.env.local`, which Git already ignores, rather
+than editing `vite.config.js`.
+
+For a development backend listening on port 8001, create `.env.local` with:
+
+```dotenv
+ETRACES_API_TARGET=http://127.0.0.1:8001
+```
+
+Start your development backend on port 8001 separately, then restart Vite after
+changing the environment file. A temporary override also works:
+
+```sh
+ETRACES_API_TARGET=http://127.0.0.1:8001 npm run dev
+```
+
+Production builds contain static files and do not use Vite's development proxy.
+Configure the production web server to forward `/api` to the production backend
+(for example `http://127.0.0.1:8000`). Separate backend instances also need their
+own database and other environment settings if development data should be isolated.
+
+If an earlier local edit to `vite.config.js` blocks `git pull`, first preserve it:
+
+```sh
+git stash push -m "Save local Vite backend configuration" -- vite.config.js
+git pull
+```
+
+After pulling this configuration change, put the desired backend URL in
+`.env.local`. The original configuration remains available in `git stash list`;
+there is no need to reapply the old hardcoded proxy edit.
+
 This template provides a minimal setup to get React working in Vite with HMR and some Oxlint rules.
 
 Currently, two official plugins are available:
