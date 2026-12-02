@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState } from 'react'
 import Icon from './PortalIcon'
+import { handleDialogClose } from '../lib/dialogEvents.js'
 import './DocumentPreview.css'
 
 export default function DocumentPreview({ document, onClose, embedded = false }) {
@@ -44,5 +45,5 @@ export default function DocumentPreview({ document, onClose, embedded = false })
       <footer className="document-preview-footer"><span>{preview.type === 'application/pdf' ? 'PDF document' : preview.type.startsWith('image/') ? 'Image document' : 'Private verification document'}</span><div>{preview.url && <a href={preview.url} target="_blank" rel="noopener noreferrer" className="admin-link">Open full view ↗</a>}{!embedded && <button className="dash-button dash-outline" type="button" onClick={() => dialog.current.close()}>Close preview</button>}</div></footer>
   </>
   if (embedded) return <section className="admin-document-preview document-preview-embedded" aria-labelledby="embedded-document-preview-title">{content}</section>
-  return <dialog ref={dialog} className="admin-document-preview" aria-labelledby="document-preview-title" onClose={onClose} onClick={(event) => { if (event.target === dialog.current) dialog.current.close() }}>{content}</dialog>
+  return <dialog ref={dialog} className="admin-document-preview" aria-labelledby="document-preview-title" onClose={(event) => handleDialogClose(event, onClose)} onCancel={(event) => event.stopPropagation()} onClick={(event) => { if (event.target === dialog.current) dialog.current.close() }}>{content}</dialog>
 }

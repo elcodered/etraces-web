@@ -1,3 +1,5 @@
+import ProfilePhotoInput from './ProfilePhotoInput.jsx'
+import AccountAvatar from './AccountAvatar.jsx'
 import { useEffect, useRef, useState } from 'react'
 import { api, useAuth, useUpdateAuth } from '../lib/auth'
 import { accountFields, accountDocuments } from '../lib/cooperativeAccount.js'
@@ -12,6 +14,7 @@ export default function CooperativeAccountProfile() {
   const [editing, setEditing] = useState(false)
   const [values, setValues] = useState({})
   const [files, setFiles] = useState({})
+  const [removePhoto, setRemovePhoto] = useState(false)
   const [reason, setReason] = useState('')
   const [password, setPassword] = useState('')
   const [saving, setSaving] = useState(false)
@@ -30,7 +33,7 @@ export default function CooperativeAccountProfile() {
   }, [])
   function edit() {
     setValues(Object.fromEntries(accountFields.map(([field]) => [field, user[field] || ''])))
-    setFiles({}); setReason(''); setPassword(''); setError(''); setMessage(''); setEditing(true)
+    setFiles({}); setRemovePhoto(false); setReason(''); setPassword(''); setError(''); setMessage(''); setEditing(true)
   }
   async function submit(event) {
     event.preventDefault()
@@ -41,6 +44,7 @@ export default function CooperativeAccountProfile() {
     setSaving(true); setError(''); setMessage('')
     const body = new FormData()
     accountFields.forEach(([field]) => body.append(field, values[field].trim()))
+    body.append('remove_profile_photo', removePhoto ? '1' : '0')
     body.append('reason', reason.trim()); body.append('current_password', password)
     Object.entries(files).forEach(([field, file]) => { if (file) body.append(field, file) })
     try {
@@ -49,9 +53,9 @@ export default function CooperativeAccountProfile() {
     } catch (failure) { setError(failure.message) } finally { setSaving(false) }
   }
   return <div className="cooperative-account-profile">
-    <span className="dash-approved"><Icon name="check" /> Administrator approved</span>
+    <div className="cooperative-account-photo"><AccountAvatar user={user} large decorative={false} /><span className="dash-approved"><Icon name="check" /> Administrator approved</span></div>
     <dl className="dash-profile">{accountFields.map(([field, label]) => <div key={field}><dt>{label}</dt><dd>{user[field] || 'Not provided'}</dd></div>)}</dl>
-    <p className="dash-panel-note">Updates to your liaison, account details, or verification documents require administrator approval. Your current details remain active during review.</p>
+    <p className="dash-panel-note">Updates to your profile picture, liaison, account details, or verification documents require administrator approval. Your current details remain active during review.</p>
     {message && <p role="status" className="account-change-success">{message}</p>}
     {error && <p ref={errorNotice} role="alert" className="account-change-error">{error}</p>}
     {!editing && !pending && <button type="button" className="dash-button dash-primary" onClick={edit}>Edit cooperative account</button>}
@@ -59,6 +63,7 @@ export default function CooperativeAccountProfile() {
       <h3>Request account changes</h3>
       <fieldset disabled={saving} className="account-change-controls"><legend>Proposed account details</legend>
         {accountFields.map(([field, label]) => <label key={field} htmlFor={`cooperative-${field}`}>{label}{field === 'registration_number' ? ' (optional)' : ''}<input id={`cooperative-${field}`} type={field === 'email' ? 'email' : field === 'contact_number' ? 'tel' : 'text'} required={field !== 'registration_number'} maxLength={field === 'contact_number' ? 40 : 255} value={values[field]} onChange={(event) => setValues((current) => ({ ...current, [field]: event.target.value }))} /></label>)}
+        <ProfilePhotoInput user={user} file={files.profile_photo} onFile={(file) => setFiles((current) => ({ ...current, profile_photo: file }))} remove={removePhoto} onRemove={setRemovePhoto} disabled={saving} approvalRequired />
         <h4>Replace verification documents</h4>
         <p>Attach only the files you need to replace. PDF, JPG, or PNG, up to 5 MB each.</p>
         {liaisonChanged && <p className="account-change-info">Changing the liaison requires a new board resolution and the new representative’s valid ID.</p>}

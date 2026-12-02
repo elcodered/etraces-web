@@ -1,3 +1,6 @@
+import { paymentStatus } from '../lib/paymentOrders.js'
+import AccountAvatar from '../components/AccountAvatar.jsx'
+import { handleDialogClose } from '../lib/dialogEvents.js'
 import CooperativeAccountProfile from '../components/CooperativeAccountProfile.jsx'
 import { useEffect, useRef, useState } from 'react'
 import seal from '../assets/images/Butuan_logo.png'
@@ -20,12 +23,12 @@ const services = [
   { id: 'franchise', icon: 'document', title: 'Franchise Application', description: 'Start a new franchise application, renew your franchise, or access regulatory services.', action: 'Apply for a franchise', category: 'APPLICATIONS', color: 'blue' },
   { id: 'permit', icon: 'permit', title: 'Special Permit Applications', description: 'Request a special permit for your cooperative’s tricycle operations.', action: 'Request a permit', category: 'PERMITS', color: 'teal' },
   { id: 'inspection', icon: 'inspection', title: 'Booking Tricycle Inspection', description: 'Request an appointment for your tricycle’s roadworthiness inspection.', action: 'Book an inspection', category: 'INSPECTION BOOKING', color: 'violet' },
+  { id: 'payment', icon: 'receipt', title: 'Issuance of Order of Payment', description: 'Request Fare Matrix and Franchise Verification payment orders, download issued orders, and submit receipts for verification.', action: 'Request an Order of Payment', category: 'PAYMENT ORDERS', color: 'blue' },
 ]
 
 
 export default function Dashboard({ children, title = 'Client Dashboard', activePage }) {
   const user = useAuth()
-  const initials = user.name.split(' ').map((part) => part[0]).slice(0, 2).join('').toUpperCase()
   const [logoutError, setLogoutError] = useState('')
   const [panel, setPanel] = useState(null)
   const [franchiseType, setFranchiseType] = useState('')
@@ -33,6 +36,7 @@ export default function Dashboard({ children, title = 'Client Dashboard', active
   const [activityFilter, setActivityFilter] = useState('All requests')
   const [applications, setApplications] = useState([])
   const [inspectionBookings, setInspectionBookings] = useState([])
+  const [paymentOrders, setPaymentOrders] = useState([])
   const [drafts, setDrafts] = useState([])
   const [activityError, setActivityError] = useState('')
   const [activityLoading, setActivityLoading] = useState(!children)
@@ -40,10 +44,11 @@ export default function Dashboard({ children, title = 'Client Dashboard', active
   useEffect(() => {
     if (!isHome) return
     let active = true
-    Promise.all([api('/franchise/applications'), api('/franchise/drafts'), api('/inspection/bookings')]).then(([result, saved, inspections]) => { if (active) { setApplications(result.applications.map(mapApplication)); setDrafts(saved.drafts); setInspectionBookings(inspections.bookings) } }).catch((error) => { if (active) setActivityError(error.message) }).finally(() => { if (active) setActivityLoading(false) })
+    Promise.all([api('/franchise/applications'), api('/franchise/drafts'), api('/inspection/bookings'), api('/payment-orders')]).then(([result, saved, inspections, payments]) => { if (active) { setApplications(result.applications.map(mapApplication)); setDrafts(saved.drafts); setInspectionBookings(inspections.bookings); setPaymentOrders(payments.orders) } }).catch((error) => { if (active) setActivityError(error.message) }).finally(() => { if (active) setActivityLoading(false) })
     return () => { active = false }
   }, [isHome])
   const filteredApplications = activityFilter === 'All requests' ? applications : activityFilter === 'Franchise applications' ? applications.filter((item) => item.application_type !== 'special_permit') : activityFilter === 'Special permits' ? applications.filter((item) => item.application_type === 'special_permit') : []
+  const filteredPayments = ['All requests', 'Orders of Payment'].includes(activityFilter) ? paymentOrders : []
   const filteredInspections = ['All requests', 'Inspections'].includes(activityFilter) ? inspectionBookings : []
   const dialog = useRef(null)
   const dropdown = useRef(null)
@@ -65,6 +70,7 @@ export default function Dashboard({ children, title = 'Client Dashboard', active
   }, [title])
 
   function openPanel(id) {
+    if (id === 'payment') { window.location.assign('/payment-orders'); return }
     if (id === 'complaint') { window.location.assign('/e-sumbong'); return }
     if (id === 'inspection') { window.location.assign('/inspections/book'); return }
     setPanel(id)
@@ -97,7 +103,7 @@ export default function Dashboard({ children, title = 'Client Dashboard', active
             <a className={activePage === 'trp' ? 'dash-nav-active' : undefined} href="/dashboard/trp" aria-current={activePage === 'trp' ? 'page' : undefined}>TRP route finder</a>
           </nav>
           <details className="dash-account" ref={dropdown}>
-            <summary><span className="dash-avatar">{initials}</span><span className="dash-account-copy"><small>Logged in as</small><strong>{user.name}</strong></span><Icon name="chevron" /></summary>
+            <summary><AccountAvatar user={user} className="dash-avatar" /><span className="dash-account-copy"><small>Logged in as</small><strong>{user.name}</strong></span><Icon name="chevron" /></summary>
             <div className="dash-account-menu">
               <div className="dash-menu-identity"><strong>{user.name}</strong><span>{user.cooperative_name}</span><span className="dash-approved"><Icon name="check" /> Approved account</span></div>
               <button type="button" onClick={() => openPanel('profile')}><Icon name="user" /> My account</button>
@@ -142,12 +148,12 @@ export default function Dashboard({ children, title = 'Client Dashboard', active
           </section>
 
           <section id="my-activity" className="dash-activity" aria-labelledby="activity-title">
-            <div className="dash-activity-heading"><div><span className="dash-eyebrow">KEEP THINGS MOVING</span><h2 id="activity-title">My activity</h2></div><label className="dash-filter">Show<select value={activityFilter} onChange={(event) => setActivityFilter(event.target.value)}>{['All requests', 'Franchise applications', 'Special permits', 'Inspections'].map((filter) => <option key={filter}>{filter}</option>)}</select></label></div>
+            <div className="dash-activity-heading"><div><span className="dash-eyebrow">KEEP THINGS MOVING</span><h2 id="activity-title">My activity</h2></div><label className="dash-filter">Show<select value={activityFilter} onChange={(event) => setActivityFilter(event.target.value)}>{['All requests', 'Franchise applications', 'Special permits', 'Inspections', 'Orders of Payment'].map((filter) => <option key={filter}>{filter}</option>)}</select></label></div>
             {['All requests', 'Franchise applications', 'Special permits'].includes(activityFilter) && drafts.some((draft) => activityFilter === 'All requests' || (activityFilter === 'Special permits') === (draft.application_type === 'special_permit')) && <div className="dash-drafts"><h3>Continue an application</h3><p>Your drafts are saved privately and have not been submitted.</p><div className="dash-client-applications">{drafts.filter((draft) => activityFilter === 'All requests' || (activityFilter === 'Special permits') === (draft.application_type === 'special_permit')).map((draft) => {
               const service = { special_permit: { title: 'Special Permit', path: 'special-permit' }, new: { title: 'New Franchise', path: 'new-franchise' }, renewal: { title: 'Renewal of Franchise', path: 'renewal' }, dropping_substitution: { title: 'Dropping and Substitution', path: 'dropping-substitution' } }[draft.application_type]
               return service && <div className="dash-draft-row" key={draft.id}><div className="dash-draft-info"><strong>{service.title}</strong><small>Draft · Step {draft.step + 1} of 4{draft.route_code ? ` · Route ${draft.route_code}` : ''}</small></div><a className="dash-button dash-primary dash-draft-continue" href={`/applications/${service.path}`} aria-label={`Continue ${service.title} application`}>Continue application <Icon name="arrow" /></a></div>
             })}</div></div>}
-            {activityError ? <p className="dash-service-notice" role="alert">{activityError} <button type="button" onClick={() => window.location.reload()}>Retry</button></p> : activityLoading ? <p role="status">Loading your applications…</p> : (filteredApplications.length || filteredInspections.length) ? <div className="dash-client-applications">{filteredApplications.map((application) => <a key={application.id} href={`/applications/${encodeURIComponent(application.id)}`} aria-label={`View application ${application.id}`}><span><strong>{application.id}</strong><small>{application.type} · Route {application.route} · {application.count} units</small></span><span className={`dash-application-status dash-application-${application.status.toLowerCase().replaceAll(' ', '-')}`}>{application.status}</span><Icon name="arrow" /></a>)}{filteredInspections.map((booking) => <a key={booking.reference} href={`/inspections/book#inspection-${booking.reference}`}><span><strong>{bookingReference(booking)}</strong><small>{booking.purpose_label} · {bookingDate(booking.requested_date)} · {booking.appointment_time ? bookingTime(booking.appointment_time) : 'Time not set'}</small>{booking.outcome_message && <small>{booking.outcome_message}</small>}</span><span className="dash-application-status">{inspectionRemark(booking)}</span><Icon name="arrow" /></a>)}</div> : <div className="dash-empty" role="status"><span><Icon name="clock" /></span><h3>No {activityFilter === 'All requests' ? 'applications' : activityFilter.toLowerCase()} yet</h3><p>Your submitted applications and review updates will appear here.</p><a href="#online-services">Browse online services <Icon name="arrow" /></a></div>}
+            {activityError ? <p className="dash-service-notice" role="alert">{activityError} <button type="button" onClick={() => window.location.reload()}>Retry</button></p> : activityLoading ? <p role="status">Loading your applications…</p> : (filteredApplications.length || filteredInspections.length || filteredPayments.length) ? <div className="dash-client-applications">{filteredPayments.map((order) => <a key={order.reference} href={`/payment-orders?request=${encodeURIComponent(order.reference)}`}><span><strong>{order.order_number || order.reference}</strong><small>{order.kind_label} · {order.application_reference}</small></span><span className="dash-application-status">{paymentStatus(order)}</span><Icon name="arrow" /></a>)}{filteredApplications.map((application) => <a key={application.id} href={`/applications/${encodeURIComponent(application.id)}`} aria-label={`View application ${application.id}`}><span><strong>{application.id}</strong><small>{application.type} · Route {application.route} · {application.count} units</small></span><span className={`dash-application-status dash-application-${application.status.toLowerCase().replaceAll(' ', '-')}`}>{application.status}</span><Icon name="arrow" /></a>)}{filteredInspections.map((booking) => <a key={booking.reference} href={`/inspections/book#inspection-${booking.reference}`}><span><strong>{bookingReference(booking)}</strong><small>{booking.purpose_label} · {bookingDate(booking.requested_date)} · {booking.appointment_time ? bookingTime(booking.appointment_time) : 'Time not set'}</small>{booking.outcome_message && <small>{booking.outcome_message}</small>}</span><span className="dash-application-status">{inspectionRemark(booking)}</span><Icon name="arrow" /></a>)}</div> : <div className="dash-empty" role="status"><span><Icon name="clock" /></span><h3>No {activityFilter === 'All requests' ? 'applications' : activityFilter.toLowerCase()} yet</h3><p>Your submitted applications and review updates will appear here.</p><a href="#online-services">Browse online services <Icon name="arrow" /></a></div>}
           </section>
 
           <section className="dash-help" aria-label="Help and support"><span className="dash-help-icon"><Icon name="mail" /></span><div><h3>Need a hand getting started?</h3><p>The CTTMD team is here to help with your cooperative’s concerns.</p></div><a href="mailto:cttmd@butuan.gov.ph">Contact CTTMD <Icon name="arrow" /></a></section>
@@ -156,7 +162,7 @@ export default function Dashboard({ children, title = 'Client Dashboard', active
 
       <footer className="dash-footer"><div className="dash-footer-inner"><div className="dash-footer-brand"><span className="dash-seal"><img src={seal} alt="" /></span><div><strong>City Government of Butuan</strong><p>City Transportation and Traffic Management Department</p><small>TRACES · Connecting services. Moving forward.</small></div></div><div><strong>Visit us</strong><p>City Hall Building, J.P. Rosales Avenue<br />Doongan, Butuan City</p></div><div><strong>Stay connected</strong><a href="mailto:cttmd@butuan.gov.ph">cttmd@butuan.gov.ph</a><a href="https://www.facebook.com/ButuanCTTMD" target="_blank" rel="noreferrer">CTTMD Facebook ↗</a></div></div><div className="dash-footer-bottom">TRACES Client Portal <span>City of Butuan · CTTMD</span></div></footer>
 
-      <dialog ref={dialog} className={`dash-dialog${panel === 'franchise' ? ' dash-franchise-dialog' : ''}`} aria-labelledby="service-panel-title" onClose={() => setPanel(null)} onClick={(event) => { if (event.target === dialog.current) dialog.current.close() }}>
+      <dialog ref={dialog} className={`dash-dialog${panel === 'franchise' ? ' dash-franchise-dialog' : ''}`} aria-labelledby="service-panel-title" onClose={(event) => handleDialogClose(event, () => setPanel(null))} onClick={(event) => { if (event.target === dialog.current) dialog.current.close() }}>
         <div className="dash-dialog-inner"><button className="dash-dialog-close" type="button" aria-label="Close panel" onClick={() => dialog.current.close()}><Icon name="close" /></button><span className="dash-eyebrow">TRACES CLIENT PORTAL</span><h2 id="service-panel-title">{panelTitle}</h2>
           {panel === 'profile' ? <CooperativeAccountProfile /> : <><p>{panel === 'complaint' ? 'Report concerns about tricycle operations and transportation services.' : panel === 'franchise' ? 'Choose the service that matches your cooperative’s application.' : currentService?.description}</p><form onSubmit={(event) => {
             event.preventDefault()

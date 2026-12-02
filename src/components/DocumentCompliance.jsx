@@ -1,5 +1,5 @@
 import { useState } from 'react'
-import { api } from '../lib/auth'
+import { api, useAuth } from '../lib/auth'
 import './DocumentCompliance.css'
 
 
@@ -32,14 +32,17 @@ export function DocumentAuditTrail({ document: doc, onPreview }) {
 }
 
 export function AdminDocumentReview({ document: doc, disabled, onSave, onPreview }) {
-  const [status, setStatus] = useState(doc.review_status || 'pending')
+  const user = useAuth()
+  const isEvaluator = (user.access_role || user.role) === 'evaluator'
+  const [status, setStatus] = useState(isEvaluator ? (doc.review_status === 'nc' ? 'nc' : 'reviewed') : doc.review_status || 'pending')
+  const reviewStatus = isEvaluator && !['reviewed', 'nc'].includes(status) ? 'reviewed' : status
   const [notice, setNotice] = useState(doc.notice || '')
-  return <><DocumentAuditTrail document={doc} onPreview={onPreview} /><form className="document-compliance-form" onSubmit={(event) => { event.preventDefault(); onSave(doc, { status, notice: status === 'nc' ? notice.trim() : null }) }}>
+  return <><DocumentAuditTrail document={doc} onPreview={onPreview} /><form className="document-compliance-form" onSubmit={(event) => { event.preventDefault(); onSave(doc, { status: reviewStatus, notice: reviewStatus === 'nc' ? notice.trim() : null }) }}>
     {doc.notice && <p className="document-nc-notice"><strong>Notice to cooperative</strong>{doc.notice}</p>}
     {doc.responded_at && <p className="document-client-reply"><strong>Cooperative response · {new Date(doc.responded_at).toLocaleString('en-PH')}</strong>{doc.client_response || 'A replacement document was uploaded.'}</p>}
-    <div className="document-review-controls"><label>Review decision<select value={status} onChange={(event) => setStatus(event.target.value)} disabled={disabled}><option value="pending">Pending review</option>{doc.review_status === 'resubmitted' && <option value="resubmitted" disabled>Response submitted</option>}<option value="reviewed">Reviewed</option><option value="approved">Approved</option><option value="nc">NC — Needs correction</option></select></label>
-    <button type="submit" className="admin-button admin-button-primary" disabled={disabled || status === 'resubmitted' || (status === 'nc' && !notice.trim())}>{status === 'nc' ? 'Send NC notice' : 'Save review'}</button></div>
-    {status === 'nc' && <label>Notice / required correction<textarea required maxLength={5000} value={notice} onChange={(event) => setNotice(event.target.value)} placeholder="Explain what is unclear, incomplete, or non-compliant and what the cooperative must provide." disabled={disabled} /></label>}
+    <div className="document-review-controls"><label>Review decision<select value={reviewStatus} onChange={(event) => setStatus(event.target.value)} disabled={disabled}>{!isEvaluator && <option value="pending">Pending review</option>}{!isEvaluator && doc.review_status === 'resubmitted' && <option value="resubmitted" disabled>Response submitted</option>}<option value="reviewed">Reviewed</option>{!isEvaluator && <option value="approved">Approved</option>}<option value="nc">NC — Needs correction</option></select></label>
+    <button type="submit" className="admin-button admin-button-primary" disabled={disabled || reviewStatus === 'resubmitted' || (reviewStatus === 'nc' && !notice.trim())}>{reviewStatus === 'nc' ? 'Send NC notice' : 'Save review'}</button></div>
+    {reviewStatus === 'nc' && <label>Notice / required correction<textarea required maxLength={5000} value={notice} onChange={(event) => setNotice(event.target.value)} placeholder="Explain what is unclear, incomplete, or non-compliant and what the cooperative must provide." disabled={disabled} /></label>}
   </form></>
 }
 

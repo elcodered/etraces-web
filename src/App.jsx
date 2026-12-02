@@ -1,3 +1,4 @@
+import PaymentOrders from './pages/PaymentOrders.jsx'
 import ComplaintTrackingPage from './pages/ComplaintTrackingPage.jsx'
 import PacdDashboard from './pages/PacdDashboard.jsx'
 import ESumbong from './pages/ESumbong.jsx'
@@ -20,6 +21,7 @@ export default function App() {
   if (path === '/guest/trp') return <GuestGuide view="trp" />
   if (path === '/e-sumbong/track') return <ComplaintTrackingPage />
   if (path === '/e-sumbong') return <ESumbong />
+  if (path === '/payment-orders') return <SessionGate role="client"><PaymentOrders /></SessionGate>
   if (path === '/inspections/book') return <SessionGate role="client"><InspectionBooking /></SessionGate>
   if (path === '/dashboard/trp') return <SessionGate role="client"><TransportRoutes /></SessionGate>
   if (path === '/admin' || path === '/admin/dashboard') return <SessionGate role="admin"><AdminDashboard /></SessionGate>
