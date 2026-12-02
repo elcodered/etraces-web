@@ -3,6 +3,7 @@ import ComplaintPrompt from '../components/ComplaintPrompt.jsx'
 import Icon from '../components/PortalIcon.jsx'
 import ThemeToggle from '../components/ThemeToggle.jsx'
 import GuestRouteExplorer from '../components/GuestRouteExplorer.jsx'
+import GuestRoadClosure from '../components/GuestRoadClosure.jsx'
 import seal from '../assets/images/Butuan_logo.png'
 import { franchiseRequirements, renewalRequirements } from '../data/applicationRequirements.js'
 import './GuestGuide.css'
@@ -54,11 +55,12 @@ const questions = [
 export default function GuestGuide({ view = 'information' }) {
   const [activeView, setActiveView] = useState(view)
   const isRoutePlan = activeView === 'trp'
-  useEffect(() => { document.title = isRoutePlan ? 'Transport Route Plan | TRACES' : 'Guest Guide | TRACES' }, [isRoutePlan])
+  const isRoadClosure = activeView === 'road-closure'
+  useEffect(() => { document.title = isRoadClosure ? 'Road Closure | TRACES' : isRoutePlan ? 'Transport Route Plan | TRACES' : 'Guest Guide | TRACES' }, [isRoutePlan, isRoadClosure])
 
   function switchView(next) {
     setActiveView(next)
-    window.history.replaceState(null, '', next === 'trp' ? '/guest/trp' : '/guest')
+    window.history.replaceState(null, '', next === 'trp' ? '/guest/trp' : next === 'road-closure' ? '/guest/road-closure' : '/guest')
   }
 
   function showInformation(event, section) {
@@ -81,8 +83,14 @@ export default function GuestGuide({ view = 'information' }) {
     </header>
 
     <main id="guest-main" className="guest-main">
-      <div className="guest-mode-switch" data-view={activeView} role="group" aria-label="Choose what to explore"><button type="button" aria-pressed={!isRoutePlan} aria-controls="guest-information-panel" onClick={() => switchView('information')}><Icon name="document" /><span><strong>Public Information</strong><small>Services &amp; application guides</small></span></button><button type="button" aria-pressed={isRoutePlan} aria-controls="guest-route-panel" onClick={() => switchView('trp')}><Icon name="permit" /><span><strong>Transport Route Plan</strong><small>Explore routes &amp; zones</small></span></button></div>
-      <div id="guest-information-panel" className="guest-view-panel" hidden={isRoutePlan}>
+      <div className="guest-mode-switch" data-view={activeView} role="group" aria-label="Choose a public service">
+        {[
+          ['information', 'document', 'Public Information', 'Services & application guides', 'guest-information-panel'],
+          ['trp', 'permit', 'Transport Route Plan', 'Explore routes & zones', 'guest-route-panel'],
+          ['road-closure', 'road', 'Road Closure', 'Request an order of payment', 'guest-road-closure-panel'],
+        ].map(([id, icon, title, caption, panel]) => <button key={id} type="button" aria-pressed={activeView === id} aria-controls={panel} onClick={() => switchView(id)}><Icon name={icon} /><span><strong>{title}</strong><small>{caption}</small></span></button>)}
+      </div>
+      <div id="guest-information-panel" className="guest-view-panel" hidden={activeView !== 'information'}>
       <section className="guest-hero" aria-labelledby="guest-title">
         <span className="guest-eyebrow">YOUR GUIDE TO PUBLIC TRANSPORT SERVICES</span>
         <h1 id="guest-title">Understanding E-TRACES<br />and CTTMD services</h1>
@@ -116,8 +124,9 @@ export default function GuestGuide({ view = 'information' }) {
       <section id="contact" className="guest-contact" aria-labelledby="guest-contact-title"><div><span className="guest-eyebrow">WE’RE HERE TO HELP</span><h2 id="guest-contact-title">Let’s point you in the right direction.</h2><p>Confirm specific requirements, forms, fees, schedules, and processing arrangements with CTTMD through its official channels.</p><address>City Transportation and Traffic Management Department<br />City Hall Building, J.P. Rosales Avenue<br />Doongan, Butuan City</address></div><div className="guest-contact-links"><a href="mailto:cttmd@butuan.gov.ph"><Icon name="mail" /><span><small>Email CTTMD</small>cttmd@butuan.gov.ph</span><Icon name="arrow" /></a><a href="https://www.facebook.com/ButuanCTTMD" target="_blank" rel="noreferrer"><Icon name="message" /><span><small>Official Facebook page</small>CTTMD Butuan</span><Icon name="arrow" /></a></div></section>
       </div>
       <div id="guest-route-panel" className="guest-view-panel" hidden={!isRoutePlan}><GuestRouteExplorer onPublicNavigate={showInformation} /></div>
+      <div id="guest-road-closure-panel" className="guest-view-panel" hidden={!isRoadClosure}><GuestRoadClosure /></div>
     </main>
     <footer className="guest-footer"><span><strong>TRACES</strong> · Connecting services. Moving forward.</span><span>City Government of Butuan · CTTMD</span><a href="/login">Back to sign-in <Icon name="arrow" /></a></footer>
-    {!isRoutePlan && <ComplaintPrompt />}
+    {activeView === 'information' && <ComplaintPrompt />}
   </div>
 }
