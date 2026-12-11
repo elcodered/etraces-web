@@ -2,6 +2,7 @@ import { useEffect, useEffectEvent, useMemo, useRef, useState } from 'react'
 import Dashboard from './Dashboard.jsx'
 import { api } from '../lib/auth'
 import { createUuid } from '../lib/uuid.js'
+import { duplicateUnitIdentifier } from '../lib/unitIdentifiers.js'
 import { franchiseRequirements, renewalRequirements } from '../data/applicationRequirements.js'
 import './NewFranchise.css'
 
@@ -171,12 +172,11 @@ export default function NewFranchise({ applicationType = 'new' }) {
     }
     if (index === 1 && isSubstitution && units.length > route.authorizedUnits) { setNotice(`This route allows up to ${route.authorizedUnits} unit pairs. Remove the extra pairs to continue.`); return false }
     if (index === 1) {
-      for (const key of ['mv', 'body', 'plate']) {
-        const identifiers = units.map((unit) => unit[key].trim().toUpperCase())
-        if (new Set(identifiers).size !== identifiers.length) {
-          setNotice('Each unit must have a unique MV file number, body number, and plate number.')
-          return false
-        }
+      const duplicate = duplicateUnitIdentifier(units, applicationType)
+      if (duplicate) {
+        const label = { mv: 'MV file number', body: 'body number', plate: 'plate number' }[duplicate]
+        setNotice(`Each unit must have a unique ${label}. Check the repeated ${label} before continuing.`)
+        return false
       }
     }
     if (index === 1 && isSubstitution) {
