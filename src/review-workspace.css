@@ -1,11 +1,11 @@
 /* Shared staff review surfaces, including administrator, evaluator, inspection and PACD views. */
 .admin-detail {
-  width: min(820px, 100%);
   background: var(--theme-page, #f5f8fc);
   color: var(--theme-text, #111827);
   font-size: 16px;
   line-height: 1.6;
 }
+.admin-detail:not(.admin-detail-with-preview):not(.admin-detail-full) { width: min(820px, 100%); }
 .admin-detail-full:not(.admin-detail-with-preview) .admin-record-review { max-width: 1480px; }
 .admin-detail-heading { padding: 32px 36px 20px; gap: 24px; }
 .admin-detail-heading .dash-eyebrow { font-size: 13px; letter-spacing: 1.5px; }
