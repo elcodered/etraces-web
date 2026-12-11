@@ -22,6 +22,8 @@
 .cgb-signup-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 20px; }
 .cgb-signup-grid .cgb-field-group { min-width: 0; margin-bottom: 0; }
 .cgb-field-wide { grid-column: 1 / -1; }
+.cgb-representative-label { margin: 0 0 12px; color: var(--theme-text, #31516f); font-size: 14px; font-weight: 600; }
+.cgb-representative-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 16px; }
 .cgb-signup-grid label { font-size: 14px; }
 .cgb-signup-grid .form-control { height: 44px; }
 .cgb-signup-grid .cgb-password-toggle { height: 42px; line-height: 42px; }
@@ -58,4 +60,5 @@
     .cgb-signup-body { padding: 28px 24px; }
     .cgb-signup-intro h2 { font-size: 24px; }
     .cgb-signup-grid { grid-template-columns: 1fr; }
+    .cgb-representative-grid { grid-template-columns: 1fr; }
 }

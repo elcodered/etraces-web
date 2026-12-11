@@ -5,7 +5,7 @@ import './Login.css'
 import './Signup.css'
 
 const initialValues = {
-  cooperativeName: '', registrationNumber: '', representative: '',
+  cooperativeName: '', registrationNumber: '', firstName: '', middleName: '', lastName: '',
   email: '', contact: '', password: '', confirmPassword: '',
 }
 
@@ -19,7 +19,11 @@ const maxDocumentSize = 5 * 1024 * 1024
 function validate(values, documents) {
   const errors = {}
   if (!values.cooperativeName.trim()) errors.cooperativeName = 'Enter your cooperative name'
-  if (!values.representative.trim()) errors.representative = 'Enter the authorized representative’s name'
+  if (!values.firstName.trim()) errors.firstName = 'Enter the representative’s first name'
+  if (!values.lastName.trim()) errors.lastName = 'Enter the representative’s last name'
+  for (const name of ['firstName', 'middleName', 'lastName']) {
+    if (values[name].trim().length > 80) errors[name] = 'Use no more than 80 characters'
+  }
   if (!values.email.trim()) {
     errors.email = 'Enter your official email address'
   } else if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(values.email.trim())) {
@@ -79,7 +83,11 @@ export default function Signup() {
     setSubmitting(true)
     try {
       const payload = new FormData()
-      for (const [key, value] of Object.entries({ name: values.representative, cooperative_name: values.cooperativeName, registration_number: values.registrationNumber, email: values.email.trim(), contact_number: values.contact, password: values.password, password_confirmation: values.confirmPassword })) payload.append(key, value)
+      const representativeName = [values.firstName, values.middleName, values.lastName].map((part) => part.trim()).filter(Boolean).join(' ')
+      payload.append('first_name', values.firstName.trim())
+      payload.append('middle_name', values.middleName.trim())
+      payload.append('last_name', values.lastName.trim())
+      for (const [key, value] of Object.entries({ name: representativeName, cooperative_name: values.cooperativeName, registration_number: values.registrationNumber, email: values.email.trim(), contact_number: values.contact, password: values.password, password_confirmation: values.confirmPassword })) payload.append(key, value)
       payload.append('board_resolution', documents.boardResolution)
       payload.append('representative_id', documents.representativeId)
       payload.append('cooperative_document', documents.cooperativeDocument)
@@ -188,7 +196,14 @@ export default function Signup() {
               <div className="cgb-signup-grid">
                 {field('cooperativeName', 'Registered Cooperative/Corporation Name', { autoComplete: 'organization', wide: true })}
                 {field('registrationNumber', 'Cooperative/Corporation Registration / Accreditation Number', { optional: true, wide: true })}
-                {field('representative', 'Authorized Representative', { autoComplete: 'name', wide: true })}
+                <div className="cgb-field-wide" role="group" aria-labelledby="representative-label">
+                  <p id="representative-label" className="cgb-representative-label">Authorized Representative</p>
+                  <div className="cgb-representative-grid">
+                    {field('firstName', 'First Name', { autoComplete: 'given-name' })}
+                    {field('middleName', 'Middle Name (optional)', { autoComplete: 'additional-name', optional: true })}
+                    {field('lastName', 'Last Name', { autoComplete: 'family-name' })}
+                  </div>
+                </div>
                 {field('email', 'Official Email Address', { type: 'email', autoComplete: 'email' })}
                 {field('contact', 'Contact Number', { type: 'tel', autoComplete: 'tel' })}
               </div>
