@@ -97,10 +97,10 @@ export default function Dashboard({ children, title = 'Client Dashboard', active
           <TricycleRide compact />
           </div>
           <nav className="dash-nav" aria-label="Main navigation">
-            <a className={!children ? 'dash-nav-active' : undefined} href="/dashboard" aria-current={!children ? 'page' : undefined}>Dashboard</a>
-            <a href="/dashboard#online-services">Online services</a>
-            <a href="/dashboard#my-activity">My activity</a>
-            <a className={activePage === 'trp' ? 'dash-nav-active' : undefined} href="/dashboard/trp" aria-current={activePage === 'trp' ? 'page' : undefined}>TRP route finder</a>
+            <a className={!children ? 'dash-nav-active' : undefined} href="/dashboard" aria-current={!children ? 'page' : undefined}><Icon name="permit" />Dashboard</a>
+            <a href="/dashboard#online-services" aria-label="Online services"><Icon name="document" /><span className="dash-nav-desktop-label">Online services</span><span className="dash-nav-mobile-label">Services</span></a>
+            <a href="/dashboard#my-activity" aria-label="My activity"><Icon name="clock" /><span className="dash-nav-desktop-label">My activity</span><span className="dash-nav-mobile-label">Activity</span></a>
+            <a className={activePage === 'trp' ? 'dash-nav-active' : undefined} href="/dashboard/trp" aria-label="TRP route finder" aria-current={activePage === 'trp' ? 'page' : undefined}><Icon name="road" /><span className="dash-nav-desktop-label">TRP route finder</span><span className="dash-nav-mobile-label">Routes</span></a>
           </nav>
           <details className="dash-account" ref={dropdown}>
             <summary><AccountAvatar user={user} className="dash-avatar" /><span className="dash-account-copy"><small>Logged in as</small><strong>{user.name}</strong></span><Icon name="chevron" /></summary>

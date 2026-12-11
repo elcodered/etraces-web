@@ -5,6 +5,7 @@ import App from './App.jsx'
 import { initializeTheme } from './lib/theme.js'
 import './theme.css'
 import './review-workspace.css'
+import './mobile-client.css'
 
 initializeTheme()
 

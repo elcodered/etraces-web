@@ -246,6 +246,7 @@ export default function NewFranchise({ applicationType = 'new' }) {
         />
         {files[name]?.length > 0 && <ul className="nf-file-list">{files[name].map((file, index) => <li key={`${file.name}-${index}`}>{file.name} <span>({(file.size / 1024 / 1024).toFixed(2)} MB)</span></li>)}</ul>}
         <small>PDF, JPG or PNG · Up to 5 MB per file{multiple ? ' · Multiple files accepted' : ''}</small>
+        <p className="nf-photo-hint">On your phone, choose a photo or use your camera. Keep the whole document in frame and make sure the text is clear.</p>
       </div>
     )
   }

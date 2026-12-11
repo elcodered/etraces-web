@@ -1,0 +1,93 @@
+/* Client portal navigation and application layouts on phones. */
+.dash-nav > a > svg, .dash-nav-mobile-label { display: none; }
+.nf-photo-hint { display: none; }
+
+@media (max-width: 760px) {
+  .traces-dashboard { min-height: 100dvh; }
+  .traces-dashboard .dash-preview { padding: 6px 16px; font-size: 11px; line-height: 1.4; }
+  .traces-dashboard .dash-header-inner {
+    display: grid; grid-template-columns: minmax(0, 1fr) auto;
+    gap: 0 12px; padding: 10px 16px 0; min-height: 0;
+  }
+  .traces-dashboard .dash-brand-group { min-width: 0; }
+  .traces-dashboard .dash-brand-group .tricycle-compact { display: none; }
+  .traces-dashboard .dash-brand { gap: 8px; min-width: 0; }
+  .traces-dashboard .dash-seal { width: 40px; height: 40px; }
+  .traces-dashboard .dash-brand strong { font-size: 21px; letter-spacing: .5px; }
+  .traces-dashboard .dash-brand small { font-size: 10px; }
+  .traces-dashboard .dash-account { grid-column: 2; grid-row: 1; }
+  .traces-dashboard .dash-account summary { min-height: 44px; gap: 5px; }
+  .traces-dashboard .dash-avatar { width: 36px; height: 36px; }
+  .traces-dashboard .dash-account-menu { top: calc(100% + 10px); width: min(290px, calc(100vw - 32px)); }
+  .traces-dashboard .dash-account-menu > :is(button, a) { min-height: 46px; font-size: 14px; }
+  .traces-dashboard .dash-nav {
+    display: grid; grid-template-columns: repeat(4, minmax(0, 1fr));
+    grid-column: 1 / -1; gap: 4px; width: 100%; margin-top: 10px; padding: 5px 0 0;
+  }
+  .traces-dashboard .dash-nav a {
+    display: flex; flex-direction: column; justify-content: center; align-items: center;
+    gap: 4px; min-height: 54px; padding: 6px 2px; font-size: 11px; white-space: nowrap;
+  }
+  .traces-dashboard .dash-nav > a > svg { display: block; width: 19px; height: 19px; }
+  .traces-dashboard .dash-nav-mobile-label { display: inline; }
+  .traces-dashboard .dash-nav-desktop-label { display: none; }
+  .traces-dashboard :is(.dash-services, .dash-activity, #dashboard-main) { scroll-margin-top: 125px; }
+  .traces-dashboard :is(.dash-button, .dash-service > button) { min-height: 46px; font-size: 14px; }
+  .traces-dashboard :is(input:not([type="checkbox"]):not([type="radio"]), select, textarea) { font-size: 16px; }
+  .traces-dashboard input[type="file"] { max-width: 100%; }
+  .traces-dashboard :is(.nf-page, .inspection-page, .application-page) { padding: 18px 16px 32px; }
+  .traces-dashboard .nf-back { display: inline-flex; align-items: center; min-height: 44px; font-size: 13px; margin: -6px 0 12px; }
+  .traces-dashboard .nf-page-heading { gap: 12px; margin-bottom: 18px; align-items: flex-start; flex-direction: column; }
+  .traces-dashboard .nf-page h1 { font-size: 27px; line-height: 1.2; letter-spacing: -.7px; margin: 8px 0 10px; }
+  .traces-dashboard .nf-page-heading p { font-size: 14px; line-height: 1.6; }
+  .traces-dashboard .nf-draft-badge { font-size: 11px; padding: 4px 10px; }
+  .traces-dashboard .nf-draft-toolbar { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 12px; padding: 14px; margin-bottom: 14px; }
+  .traces-dashboard .nf-draft-toolbar strong { font-size: 13px; }
+  .traces-dashboard .nf-draft-toolbar p { font-size: 12px; line-height: 1.5; }
+  .traces-dashboard .nf-draft-toolbar .dash-button { font-size: 12px; padding: 10px; gap: 6px; }
+  .traces-dashboard .nf-stepper { grid-template-columns: repeat(var(--nf-step-count, 4), minmax(0, 1fr)); gap: 8px; margin-bottom: 16px; padding: 12px; }
+  .traces-dashboard .nf-stepper li { justify-content: center; position: relative; }
+  .traces-dashboard .nf-stepper li strong { position: absolute; width: 1px; height: 1px; padding: 0; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+  .traces-dashboard .nf-stepper li > span { width: 32px; height: 32px; font-size: 12px; }
+  .traces-dashboard .nf-layout { grid-template-columns: minmax(0, 1fr); gap: 18px; }
+  .traces-dashboard :is(.nf-card-header, .nf-section) { padding: 20px 16px; }
+  .traces-dashboard .nf-card-header h2 { font-size: 22px; line-height: 1.3; scroll-margin-top: 145px; }
+  .traces-dashboard .nf-card-header p { font-size: 13px; line-height: 1.65; }
+  .traces-dashboard .nf-form label { font-size: 14px; line-height: 1.5; }
+  .traces-dashboard .nf-form :is(input:not([type="file"]):not([type="checkbox"]):not([type="radio"]), select, textarea) { min-height: 48px; font-size: 16px; border-radius: 9px; }
+  .traces-dashboard .nf-unit-grid { grid-template-columns: minmax(0, 1fr); gap: 16px; }
+  .traces-dashboard .nf-unit { padding: 16px 12px; border-radius: 12px; }
+  .traces-dashboard .nf-unit legend { font-size: 14px; }
+  .traces-dashboard .nf-unit-heading { gap: 10px; flex-wrap: wrap; }
+  .traces-dashboard .nf-upload input[type="file"] { padding: 12px; font-size: 13px; border-radius: 10px; }
+  .traces-dashboard .nf-upload input::file-selector-button { min-height: 44px; padding: 10px 12px; font-size: 14px; }
+  .traces-dashboard .nf-upload > :is(p, small), .traces-dashboard .nf-file-list { font-size: 12px; line-height: 1.6; }
+  .traces-dashboard .nf-upload .nf-photo-hint { display: block; margin-top: 10px; }
+  .traces-dashboard .nf-file-list li { padding: 8px 10px; margin-top: 6px; background: var(--theme-subtle, #edf5ff); border-radius: 6px; }
+  .traces-dashboard .nf-form-actions { padding: 16px; display: grid; grid-template-columns: minmax(0, 1fr); justify-content: stretch; gap: 10px; }
+  .traces-dashboard .nf-form-actions > div { display: flex; gap: 10px; }
+  .traces-dashboard .nf-form-actions .dash-button { flex: 1; min-width: 0; min-height: 48px; font-size: 14px; padding: 12px; gap: 8px; }
+  .traces-dashboard .nf-form-actions > span { font-size: 12px; }
+  .traces-dashboard .nf-notice { margin: 0 16px 18px; font-size: 13px; overflow-wrap: anywhere; }
+  .traces-dashboard .nf-sidebar { grid-template-columns: minmax(0, 1fr); gap: 12px; }
+  .traces-dashboard .nf-summary { padding: 20px; }
+  .traces-dashboard :is(.nf-summary dl, .nf-help p, .nf-help a) { font-size: 13px; }
+  .traces-dashboard .nf-renewal-requirements { padding: 16px; }
+  .traces-dashboard .nf-review-details { grid-template-columns: minmax(0, 1fr); gap: 8px; font-size: 14px; }
+  .traces-dashboard .nf-review-details dd { margin-bottom: 12px; }
+  .traces-dashboard :is(.nf-review-title button, .nf-remove-pair, .nf-pair-confirmed button) { min-height: 44px; font-size: 13px; }
+  .traces-dashboard .nf-review-title { flex-wrap: wrap; }
+  .traces-dashboard .nf-review-files li { font-size: 14px; }
+  .traces-dashboard .nf-review-files span { font-size: 12px; }
+  .traces-dashboard .nf-table-scroll { overscroll-behavior-x: contain; }
+  .traces-dashboard .nf-table-scroll table { min-width: 540px; font-size: 13px; }
+  .traces-dashboard .nf-submission-success { padding: 28px 20px; margin: 12px 0 30px; }
+  .traces-dashboard .nf-submission-success h1 { font-size: 27px; }
+  .traces-dashboard .dash-dialog { max-width: calc(100vw - 24px); max-height: calc(100dvh - 24px); }
+}
+
+@media (max-width: 360px) {
+  .traces-dashboard .nf-draft-toolbar { grid-template-columns: minmax(0, 1fr); }
+  .traces-dashboard .nf-draft-toolbar .dash-button { justify-self: start; }
+  .traces-dashboard .nf-page h1 { font-size: 25px; }
+}
