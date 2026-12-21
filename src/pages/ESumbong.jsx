@@ -35,7 +35,7 @@ export default function ESumbong() {
   function move(next) { setError(''); setStep(next) }
   function update(event) { setForm((current) => ({ ...current, [event.target.name]: event.target.value })) }
   function field(name, label, { type = 'text', optional = false, maxLength = 1000, ...props } = {}) {
-    return <label className="sumbong-field">{label}{optional ? <small>Optional</small> : <span aria-hidden="true">*</span>}<input name={name} type={type} value={form[name]} onChange={update} required={!optional} maxLength={maxLength} {...props} /></label>
+    return <label className="sumbong-field">{label}{optional ? <small>Optional</small> : <span aria-hidden="true">*</span>}<input name={name} type={type} value={form[name]} onChange={update} required={!optional} maxLength={maxLength} aria-describedby={name === 'email' ? 'complaint-email-help' : undefined} {...props} />{name === 'email' && <small id="complaint-email-help">We’ll email your reference number and processing-stage updates, with a link to track your complaint.</small>}</label>
   }
   function selectPhotos(event) {
     const selected = [...event.target.files]
@@ -71,7 +71,7 @@ export default function ESumbong() {
       body.append('consent', '1'); body.append('submission_key', submissionKey.current)
       photos.forEach((photo) => body.append('photos[]', photo))
       const result = await api('/public/complaints', { method: 'POST', body })
-      setSubmitted(result.complaint); setForm(initialForm()); setPhotos([]); setIdentityDocument(null); setConsent(false); submissionKey.current = createUuid()
+      setSubmitted({ ...result.complaint, notificationEmail: form.email.trim() }); setForm(initialForm()); setPhotos([]); setIdentityDocument(null); setConsent(false); submissionKey.current = createUuid()
     } catch (exception) {
       const invalid = Object.keys(exception.errors || {})[0]?.split('.')[0]
       if (invalid && fieldSteps[invalid] !== undefined) setStep(fieldSteps[invalid])
@@ -85,7 +85,7 @@ export default function ESumbong() {
     <main id="sumbong-main" className="sumbong-page">
     <a className="sumbong-back" href="/guest">← Back to public guide</a>
     <header id="file-complaint" className="sumbong-hero"><span className="dash-eyebrow">CTTMD · PUBLIC ASSISTANCE AND COMPLAINTS DESK</span><h1>May concern ka? <em>e-Sumbong mo.</em></h1><p>Tell us what happened. Submit your concern and track progress using your reference number. No account needed.</p></header>
-    {submitted ? <section className="sumbong-card sumbong-success"><Icon name="check" /><h2 ref={heading} tabIndex={-1}>Your complaint has been submitted.</h2><p>Save your complete reference number. Open your tracking page to follow the processing stage and review your complaint details. You can bookmark that page and reload it anytime.</p><ComplaintReference reference={submitted.reference} /><p>Status: {complaintStatuses[submitted.status]}</p><div className="sumbong-actions"><a className="dash-button dash-outline" href={complaintTrackingUrl(submitted.reference)}>Open complaint tracking</a><button className="dash-button dash-primary" type="button" onClick={() => { setSubmitted(null); move(0) }}>File another complaint</button></div></section> : <div className="sumbong-layout">
+    {submitted ? <section className="sumbong-card sumbong-success"><Icon name="check" /><h2 ref={heading} tabIndex={-1}>Your complaint has been submitted.</h2><p>Save your complete reference number. Open your tracking page to follow the processing stage and review your complaint details. You can bookmark that page and reload it anytime.</p><ComplaintReference reference={submitted.reference} /><p>Status: {complaintStatuses[submitted.status]}</p><p>A confirmation email is queued for <strong>{submitted.notificationEmail}</strong>. Future processing-stage updates will include a link to your tracking page. Please check your inbox and spam folder.</p><div className="sumbong-actions"><a className="dash-button dash-outline" href={complaintTrackingUrl(submitted.reference)}>Open complaint tracking</a><button className="dash-button dash-primary" type="button" onClick={() => { setSubmitted(null); move(0) }}>File another complaint</button></div></section> : <div className="sumbong-layout">
       <aside className="sumbong-progress sumbong-card"><span className="dash-eyebrow">YOUR COMPLAINT</span><h2>A clear path<br />to being heard.</h2><ol><li className={step === 0 ? 'is-active' : 'is-complete'} aria-current={step === 0 ? 'step' : undefined}><span>{step > 0 ? '✓' : '•'}</span><div>Data privacy notice<small>Read and acknowledge</small></div></li>{steps.map((label, index) => <li key={label} className={step === index + 1 ? 'is-active' : step > index + 1 ? 'is-complete' : ''} aria-current={step === index + 1 ? 'step' : undefined}><span>{step > index + 1 ? '✓' : index + 1}</span><div>{label}</div></li>)}</ol><p>Your complaint will be submitted only after you review and confirm it in step 6.</p></aside>
       <section className="sumbong-card sumbong-form-card"><span className="dash-eyebrow">{step === 0 ? 'BEFORE YOU BEGIN' : `STEP ${step} OF 6`}</span><h2 ref={heading} tabIndex={-1}>{step === 0 ? 'Data Privacy Notice' : steps[step - 1]}</h2><form onSubmit={submit}>
         <fieldset disabled={saving} className="sumbong-fieldset">
