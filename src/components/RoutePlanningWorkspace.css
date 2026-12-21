@@ -60,3 +60,9 @@
 .planning-history li { font-size: 11px; color: var(--planning-muted); padding: 8px 0; }
 @media (max-width: 1200px) { .planning-stats { grid-template-columns: repeat(3, minmax(0, 1fr)); } .planning-layout { grid-template-columns: minmax(0, 1fr); } .planning-route-list { grid-template-columns: repeat(2, minmax(0, 1fr)); max-height: 280px; } }
 @media (max-width: 640px) { .planning-intro { padding: 20px; } .planning-stats { grid-template-columns: repeat(2, minmax(0, 1fr)); } .planning-details, .planning-route-fields { grid-template-columns: minmax(0, 1fr); } .planning-route-list { grid-template-columns: minmax(0, 1fr); } .planning-layers, .planning-route-editor, .planning-overlaps { padding: 16px; } }
+.planning-file-library { margin-bottom: 24px; display: grid; gap: 8px; max-height: 300px; overflow: auto; }
+.planning-file-library h3 { margin-bottom: 4px; }
+.planning-file-library button { text-align: left; }
+.planning-file-library strong, .planning-file-library small { display: block; overflow-wrap: anywhere; }
+.planning-file-library small { margin-top: 5px; color: var(--planning-muted); font-size: 10px; }
+.planning-file-library p { margin: 0; font-size: 11px; }

@@ -8,7 +8,7 @@ import './InteractiveRouteMap.css'
 maplibregl.setWorkerUrl(workerUrl)
 const empty = { type: 'FeatureCollection', features: [] }
 
-export default function RoutePlanningMap({ routes, corridors, selectedId, selectedPart, editable, drawing, fitKey, fitRouteId, onMapClick, onSelect, onMoveVertex, publicView = false, userLocation, destination, focusPoint, tripPath }) {
+export default function RoutePlanningMap({ routes, corridors, selectedId, selectedPart, editable, drawing, fitKey, fitRouteId, fitSource = '', onMapClick, onSelect, onMoveVertex, publicView = false, userLocation, destination, focusPoint, tripPath }) {
   const container = useRef(null)
   const mapRef = useRef(null)
   const callbacks = useRef({ onMapClick, onSelect, onMoveVertex, routes, drawing })
@@ -97,7 +97,7 @@ export default function RoutePlanningMap({ routes, corridors, selectedId, select
   }, [ready, showShared, basemap, drawing])
   useEffect(() => {
     if (!ready) return
-    const chosen = callbacks.current.routes.filter((route) => route.visible && (!fitRouteId || route.id === fitRouteId))
+    const chosen = callbacks.current.routes.filter((route) => route.visible && (!fitRouteId || route.id === fitRouteId) && (!fitSource || route.source === fitSource))
     const points = tripPath ? [...tripPath, ...(userLocation ? [userLocation] : []), ...(destination ? [destination] : [])] : chosen.flatMap((route) => route.lines.flat())
     if (!points.length) return
     const bounds = points.reduce((result, point) => result.extend(point), new maplibregl.LngLatBounds(points[0], points[0]))
@@ -108,7 +108,7 @@ export default function RoutePlanningMap({ routes, corridors, selectedId, select
       duration: publicView && fitKey > 0 ? 1800 : 0,
       easing: (progress) => progress * progress * (3 - 2 * progress),
     })
-  }, [ready, fitKey, fitRouteId, publicView, tripPath, userLocation, destination])
+  }, [ready, fitKey, fitRouteId, fitSource, publicView, tripPath, userLocation, destination])
   useEffect(() => {
     if (!ready) return
     const route = routes.find((route) => route.id === selectedId && route.visible)
