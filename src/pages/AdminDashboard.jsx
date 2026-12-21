@@ -38,6 +38,20 @@ const sections = [
 const routeSubsections = ['GIS Route Management', 'Route Planning', 'Travel Demand Explorer']
 const pendingStatuses = ['Awaiting review', 'In review', 'Needs changes']
 const applicationViews = ['Applications', 'Units & OR/CR', 'Documents']
+function visibleSectionsForRole(role) {
+  return sections.filter(([label]) => role === 'admin' || (role === 'inspector' ? label === 'Inspections' : ['Applications', 'Orders of Payment', 'Special permits', 'Routes', 'Unit change requests', 'Activity log'].includes(label)))
+}
+
+const sectionSlug = (label) => label.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/-$/, '')
+
+function sectionFromUrl(role) {
+  const allowed = visibleSectionsForRole(role).map(([label]) => label)
+  if (allowed.includes('Applications')) allowed.push(...applicationViews)
+  const requested = new URL(window.location.href).searchParams.get('section')
+  return allowed.find((label) => sectionSlug(label) === requested)
+    || (role === 'inspector' ? 'Inspections' : role === 'evaluator' ? 'Applications' : 'Overview')
+}
+
 const statusClass = (status) => ({ Approved: 'green', Completed: 'green', 'Awaiting review': 'amber', 'In review': 'blue', 'Needs changes': 'orange', Rejected: 'red', Missing: 'red', NC: 'red', Reviewed: 'amber', Attached: 'blue' })[status] || 'blue'
 function Badge({ status }) { return <span className={`admin-badge admin-badge-${statusClass(status)}`}>{status}</span> }
 
@@ -51,14 +65,14 @@ export default function AdminDashboard() {
   const administrator = useAuth()
   const accessRole = administrator.access_role || administrator.role
   const isAdministrator = accessRole === 'admin'
-  const visibleSections = sections.filter(([label]) => isAdministrator || (accessRole === 'inspector' ? label === 'Inspections' : ['Applications', 'Orders of Payment', 'Special permits', 'Routes', 'Unit change requests', 'Activity log'].includes(label)))
+  const visibleSections = visibleSectionsForRole(accessRole)
   const [loadError, setLoadError] = useState('')
   const [loading, setLoading] = useState(accessRole !== 'inspector')
   const [saving, setSaving] = useState(false)
   const [savingRoute, setSavingRoute] = useState('')
   const [fleetRouteCode, setFleetRouteCode] = useState(null)
-  const [section, setSection] = useState(accessRole === 'inspector' ? 'Inspections' : accessRole === 'evaluator' ? 'Applications' : 'Overview')
-  const [routeMenuOpen, setRouteMenuOpen] = useState(false)
+  const [section, setSection] = useState(() => sectionFromUrl(accessRole))
+  const [routeMenuOpen, setRouteMenuOpen] = useState(() => section === 'Routes' || routeSubsections.includes(section))
   const isApplicationView = applicationViews.includes(section)
   const sidebarSection = isApplicationView ? 'Applications' : section
   const [search, setSearch] = useState('')
@@ -125,7 +139,29 @@ export default function AdminDashboard() {
     }) : item))
   }
 
-  function navigate(next) { if (next === 'Routes' || routeSubsections.includes(next)) setRouteMenuOpen(true); setSection(next); setSearch(''); setStatus('All statuses'); setFeedback('') }
+  useEffect(() => {
+    function restoreSection() {
+      const next = sectionFromUrl(accessRole)
+      setSection(next)
+      setRouteMenuOpen(next === 'Routes' || routeSubsections.includes(next))
+      setSearch('')
+      setStatus('All statuses')
+      setFeedback('')
+    }
+    window.addEventListener('popstate', restoreSection)
+    return () => window.removeEventListener('popstate', restoreSection)
+  }, [accessRole])
+
+  function navigate(next) {
+    const url = new URL(window.location.href)
+    url.searchParams.set('section', sectionSlug(next))
+    if (url.href !== window.location.href) window.history.pushState(null, '', url)
+    if (next === 'Routes' || routeSubsections.includes(next)) setRouteMenuOpen(true)
+    setSection(next)
+    setSearch('')
+    setStatus('All statuses')
+    setFeedback('')
+  }
   async function updateRouteStatus(route, nextStatus) {
     setSavingRoute(route.code); setFeedback('')
     try {
